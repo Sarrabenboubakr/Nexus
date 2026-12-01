@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+.mvn/
+target/
+src/
+mvnw
+mvnw.cmd
+pom.xml
+HELP.md
+tests/

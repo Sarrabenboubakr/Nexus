@@ -1,0 +1,42 @@
+services:
+  budget-db:
+    image: mysql:8.0
+    container_name: nexus-budget-db
+    environment:
+      MYSQL_DATABASE: budget_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - budget_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  budget-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus-budget-service
+    depends_on:
+      budget-db:
+        condition: service_healthy
+    ports:
+      - "8089:8089"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PORT: "8089"
+      SERVICE_PORT: "8089"
+      SERVICE_NAME: "budget-service"
+      EUREKA_SERVER: "http://host.docker.internal:8761/eureka/,http://host.docker.internal:8762/eureka/"
+      EUREKA_INSTANCE_HOST: "localhost"
+      DATABASE_URL: mysql+pymysql://root:root@budget-db:3306/budget_db?charset=utf8mb4
+      AUTO_CREATE_TABLES: "true"
+    restart: unless-stopped
+
+volumes:
+  budget_mysql_data:
