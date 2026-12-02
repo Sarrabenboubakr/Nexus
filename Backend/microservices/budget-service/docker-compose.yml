@@ -33,7 +33,7 @@ services:
       SERVICE_PORT: "8089"
       SERVICE_NAME: "budget-service"
       EUREKA_SERVER: "http://host.docker.internal:8761/eureka/,http://host.docker.internal:8762/eureka/"
-      EUREKA_INSTANCE_HOST: "localhost"
+      EUREKA_INSTANCE_HOST: "host.docker.internal"
       DATABASE_URL: mysql+pymysql://root:root@budget-db:3306/budget_db?charset=utf8mb4
       AUTO_CREATE_TABLES: "true"
     restart: unless-stopped
