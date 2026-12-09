@@ -23,6 +23,10 @@ public class Discussion {
 
     private String description;
 
+    //  AJOUTE CECI : Pour lier la discussion à un projet
+    @NotBlank(message = "L'ID du projet est obligatoire")
+    private String projectId;
+
     @NotBlank(message = "Le créateur est obligatoire")
     private String createdBy;          // id de l'utilisateur (géré par un autre microservice)
 
