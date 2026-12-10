@@ -29,4 +29,12 @@ public class CollaborationBusinessController {
             @RequestBody Message message) {
         return businessService.addMessageWithSyncValidation(discussionId, message);
     }
+    @GetMapping("/messages/{messageId}/author-name")
+    public String getAuthorName(@PathVariable String messageId) {
+        return businessService.getMessageAuthorName(messageId);
+    }
+    @PutMapping("/discussions/{discussionId}/close")
+    public Discussion closeDiscussion(@PathVariable String discussionId, @RequestParam String userId) {
+        return businessService.closeDiscussionWithSyncValidation(discussionId, userId);
+    }
 }

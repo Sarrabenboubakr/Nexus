@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.collaborationservice.business;
 
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -13,8 +14,6 @@ import tn.esprit.autoloc.collaborationservice.entity.Discussion;
 import tn.esprit.autoloc.collaborationservice.entity.Message;
 import tn.esprit.autoloc.collaborationservice.event.DiscussionCreatedEvent;
 import tn.esprit.autoloc.collaborationservice.service.CollaborationService;
-import feign.FeignException;
-
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +22,8 @@ public class CollaborationBusinessService {
 
     private final CollaborationService crudService;
     private final RabbitTemplate rabbitTemplate;
-    private final ProjectClient projectClient; // Injection Feign
-    private final UserClient userClient;       // Injection Feign
+    private final ProjectClient projectClient;
+    private final UserClient userClient;
 
     // ========================================================
     // FONCTIONNALITE SYNCHRONE 1 (1 microservice : Project)
@@ -46,19 +45,20 @@ public class CollaborationBusinessService {
             Discussion savedDiscussion = crudService.createDiscussion(discussion);
             log.info("Discussion creee avec succes apres validation du projet.");
 
-            // Evenement Asynchrone
+            // Evenement Asynchrone 1
             DiscussionCreatedEvent event = new DiscussionCreatedEvent(
                     savedDiscussion.getId(), savedDiscussion.getProjectId(), savedDiscussion.getCreatedBy());
             rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, "discussion.created", event);
+            log.info("Evenement publie : discussion.created pour l'ID {}", savedDiscussion.getId());
 
             return savedDiscussion;
 
         } catch (FeignException e) {
-            // Feign a eu une erreur (ex: 404 Not Found)
             log.error("Erreur Feign lors de l'appel au Project Service : {}", e.getMessage());
             throw new RuntimeException("Impossible de contacter le Project Service ou le projet est introuvable.");
         }
     }
+
     // ========================================================
     // FONCTIONNALITE SYNCHRONE 2 (2 microservices : User + Project)
     // ========================================================
@@ -68,7 +68,6 @@ public class CollaborationBusinessService {
         // 1. Appel Synchrone au microservice User (Verifier l'auteur)
         UserDTO author = userClient.getUserById(message.getAuthorId());
 
-        // On vérifie juste si l'utilisateur existe (author == null)
         if (author == null) {
             throw new RuntimeException("L'auteur du message n'existe pas.");
         }
@@ -94,6 +93,62 @@ public class CollaborationBusinessService {
         Message savedMessage = crudService.addMessage(discussionId, message);
         log.info("Message cree avec succes apres validation synchrone.");
 
+        // 🌟 AJOUT CRUCIAL : Evenement Asynchrone 2 (Mentions) 🌟
+        if (savedMessage.getMentions() != null && !savedMessage.getMentions().isEmpty()) {
+            savedMessage.getMentions().forEach(mention -> {
+                rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, "message.mentioned", mention.getMentionedUserId());
+                log.info("Evenement publie : message.mentioned pour l'utilisateur {}", mention.getMentionedUserId());
+            });
+        }
+
         return savedMessage;
+    }
+
+    // ========================================================
+    // FONCTIONNALITE SYNCHRONE 3 (1 microservice : User)
+    // ========================================================
+    public String getMessageAuthorName(String messageId) {
+        log.info("Recuperation du nom de l'auteur pour le message : {}", messageId);
+
+        Message message = crudService.findMessage(messageId);
+        if (message == null) {
+            throw new RuntimeException("Message introuvable");
+        }
+
+        UserDTO author = userClient.getUserById(message.getAuthorId());
+        if (author == null) {
+            return "Auteur inconnu";
+        }
+
+        return author.getFirstName() + " " + author.getLastName();
+    }
+
+    // ========================================================
+    // FONCTIONNALITE SYNCHRONE 4 (2 microservices : User + Project)
+    // ========================================================
+    public Discussion closeDiscussionWithSyncValidation(String discussionId, String userId) {
+        log.info("Demande de cloture de la discussion {} par l'utilisateur {}", discussionId, userId);
+
+        UserDTO user = userClient.getUserById(userId);
+        if (user == null) {
+            throw new RuntimeException("L'utilisateur demandeur n'existe pas.");
+        }
+
+        Discussion discussion = crudService.findDiscussion(discussionId);
+
+        if (discussion.getProjectId() == null || discussion.getProjectId().isEmpty()) {
+            throw new RuntimeException("Impossible de cloturer : cette discussion n'est liee a aucun projet.");
+        }
+
+        ProjectDTO project = projectClient.getProjectById(discussion.getProjectId());
+        if (project == null || "CLOSED".equals(project.getStatus())) {
+            throw new RuntimeException("Impossible de cloturer la discussion car le projet est deja termine.");
+        }
+
+        discussion.setClosed(true);
+        Discussion updatedDiscussion = crudService.updateDiscussion(discussionId, discussion);
+        log.info("Discussion {} cloturee avec succes.", discussionId);
+
+        return updatedDiscussion;
     }
 }
