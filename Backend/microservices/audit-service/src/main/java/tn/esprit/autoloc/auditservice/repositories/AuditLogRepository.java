@@ -4,12 +4,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import tn.esprit.autoloc.auditservice.entities.AuditLog;
 
+import java.time.Instant;
 import java.util.List;
 
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
 
     List<AuditLog> findByUserId(String userId);
+
+    List<AuditLog> findByUserIdAndCreatedAtAfter(String userId, Instant since);
 
     List<AuditLog> findByOrganizationId(String organizationId);
 }

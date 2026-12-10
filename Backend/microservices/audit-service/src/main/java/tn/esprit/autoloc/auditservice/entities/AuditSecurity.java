@@ -31,6 +31,9 @@ public class AuditSecurity {
     @Column(length = 20)
     private String severity;           // LOW, MEDIUM, HIGH, CRITICAL
 
+    @Column(length = 20)
+    private String status;             // OPEN, RESOLVED
+
     @Column(length = 45)
     private String ipAddress;
 
@@ -43,5 +46,6 @@ public class AuditSecurity {
     void prePersist() {
         if (id == null) id = UUID.randomUUID().toString();
         if (detectedAt == null) detectedAt = Instant.now();
+        if (status == null) status = "OPEN";
     }
 }
