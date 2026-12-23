@@ -15,4 +15,7 @@ public interface AuditSecurityRepository extends JpaRepository<AuditSecurity, St
 
     @Query("select s from AuditSecurity s where s.userId = :userId and (s.status is null or s.status <> 'RESOLVED')")
     List<AuditSecurity> findOpenByUserId(@Param("userId") String userId);
+
+    // Évite de créer deux alertes pour le même événement et le même type
+    boolean existsByEventIdAndSecurityType(String eventId, String securityType);
 }
