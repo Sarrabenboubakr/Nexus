@@ -18,4 +18,7 @@ public interface AuditSecurityRepository extends JpaRepository<AuditSecurity, St
 
     // Évite de créer deux alertes pour le même événement et le même type
     boolean existsByEventIdAndSecurityType(String eventId, String securityType);
+    // Évite de recréer une alerte d'accès tant que la précédente est ouverte
+    boolean existsByOrganizationIdAndUserIdAndSecurityTypeAndStatus(
+            String organizationId, String userId, String securityType, String status);
 }
