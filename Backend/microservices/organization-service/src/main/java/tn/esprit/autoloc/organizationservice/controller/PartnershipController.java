@@ -1,8 +1,10 @@
 package tn.esprit.autoloc.organizationservice.controller;
 
+import tn.esprit.autoloc.organizationservice.client.ProjectClient;
 import tn.esprit.autoloc.organizationservice.exception.BadRequestException;
 import tn.esprit.autoloc.organizationservice.exception.NotFoundException;
 import tn.esprit.autoloc.organizationservice.model.Partnership;
+import tn.esprit.autoloc.organizationservice.producer.OrganizationProducer;
 import tn.esprit.autoloc.organizationservice.repository.OrganizationRepository;
 import tn.esprit.autoloc.organizationservice.repository.PartnershipRepository;
 import jakarta.validation.Valid;
@@ -20,11 +22,17 @@ public class PartnershipController {
 
     private final PartnershipRepository partnershipRepository;
     private final OrganizationRepository organizationRepository;
+    private final ProjectClient projectClient;
+    private final OrganizationProducer producer;
 
     public PartnershipController(PartnershipRepository partnershipRepository,
-                                 OrganizationRepository organizationRepository) {
+                                 OrganizationRepository organizationRepository,
+                                 ProjectClient projectClient,
+                                 OrganizationProducer producer) {
         this.partnershipRepository = partnershipRepository;
         this.organizationRepository = organizationRepository;
+        this.projectClient = projectClient;
+        this.producer = producer;
     }
 
     @PostMapping
@@ -42,6 +50,15 @@ public class PartnershipController {
                 p.getPartnerOrganizationId(), p.getOrganizationId())) {
             throw new BadRequestException("Un partenariat existe deja entre ces deux organisations");
         }
+
+        if (p.getProjectId() != null) {
+            try {
+                projectClient.getProjectById(p.getProjectId());
+            } catch (Exception e) {
+                throw new NotFoundException("Le projet avec l'ID " + p.getProjectId() + " n'existe pas.");
+            }
+        }
+
         p.setId(null);
         p.setStatus("PENDING");
         return ResponseEntity.status(HttpStatus.CREATED).body(partnershipRepository.save(p));
@@ -92,6 +109,9 @@ public class PartnershipController {
             throw new NotFoundException("Partenariat introuvable : " + id);
         }
         partnershipRepository.deleteById(id);
+
+        producer.sendPartnershipDeletedMessage(id.toString());
+
         return ResponseEntity.noContent().build();
     }
 }

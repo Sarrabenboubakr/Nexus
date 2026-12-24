@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.organizationservice.controller;
 
+import tn.esprit.autoloc.organizationservice.client.UserClient;
+import tn.esprit.autoloc.organizationservice.exception.BadRequestException;
 import tn.esprit.autoloc.organizationservice.exception.NotFoundException;
 import tn.esprit.autoloc.organizationservice.model.Organization;
 import tn.esprit.autoloc.organizationservice.model.Team;
@@ -15,28 +17,43 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
-@Transactional // <-- AJOUT TRÈS IMPORTANT ICI
+@Transactional
 public class TeamController {
 
     private final TeamRepository teamRepository;
     private final OrganizationRepository organizationRepository;
+    private final UserClient userClient; // <-- AJOUT
 
-    public TeamController(TeamRepository teamRepository, OrganizationRepository organizationRepository) {
+    public TeamController(TeamRepository teamRepository,
+                          OrganizationRepository organizationRepository,
+                          UserClient userClient) { // <-- AJOUT
         this.teamRepository = teamRepository;
         this.organizationRepository = organizationRepository;
+        this.userClient = userClient; // <-- AJOUT
     }
 
     @PostMapping("/organizations/{orgId}/teams")
-    public ResponseEntity<Team> create(@PathVariable UUID orgId, @Valid @RequestBody Team team) {
+    public ResponseEntity<Team> create(@PathVariable UUID orgId,
+                                       @RequestParam UUID createdBy, // <-- AJOUT : ID de l'utilisateur qui crée l'équipe
+                                       @Valid @RequestBody Team team) {
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new NotFoundException("Organisation introuvable : " + orgId));
+
+        // 1. APPEL SYNCHRONE AU USER SERVICE (Vérification du créateur)
+        try {
+            userClient.getUserById(createdBy);
+        } catch (Exception e) {
+            throw new NotFoundException("L'utilisateur avec l'ID " + createdBy + " n'existe pas.");
+        }
+
         team.setId(null);
         team.setOrganization(org);
+        team.setCreatedBy(createdBy); // <-- On lie l'équipe à son créateur
         return ResponseEntity.status(HttpStatus.CREATED).body(teamRepository.save(team));
     }
 
     @GetMapping("/organizations/{orgId}/teams")
-    @Transactional(readOnly = true) // <-- Ajouté ici aussi pour la lecture
+    @Transactional(readOnly = true)
     public List<Team> getByOrganization(@PathVariable UUID orgId) {
         if (!organizationRepository.existsById(orgId)) {
             throw new NotFoundException("Organisation introuvable : " + orgId);
@@ -45,7 +62,7 @@ public class TeamController {
     }
 
     @GetMapping("/teams/{id}")
-    @Transactional(readOnly = true) // <-- Ajouté ici aussi pour la lecture
+    @Transactional(readOnly = true)
     public Team getById(@PathVariable UUID id) {
         return teamRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Equipe introuvable : " + id));

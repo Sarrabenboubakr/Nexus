@@ -22,6 +22,10 @@ public class Partnership {
     @Column(name = "partner_organization_id", nullable = false)
     private UUID partnerOrganizationId;
 
+    // CHANGEMENT : projectId est maintenant un Integer
+    @Column(name = "project_id")
+    private Integer projectId;
+
     @Column(name = "invited_by")
     private UUID invitedBy;
 
@@ -42,6 +46,11 @@ public class Partnership {
     public void setOrganizationId(UUID organizationId) { this.organizationId = organizationId; }
     public UUID getPartnerOrganizationId() { return partnerOrganizationId; }
     public void setPartnerOrganizationId(UUID partnerOrganizationId) { this.partnerOrganizationId = partnerOrganizationId; }
+
+    // CHANGEMENT : getter et setter avec Integer
+    public Integer getProjectId() { return projectId; }
+    public void setProjectId(Integer projectId) { this.projectId = projectId; }
+
     public UUID getInvitedBy() { return invitedBy; }
     public void setInvitedBy(UUID invitedBy) { this.invitedBy = invitedBy; }
     public String getStatus() { return status; }

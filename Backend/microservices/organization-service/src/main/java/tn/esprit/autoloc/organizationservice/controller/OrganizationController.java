@@ -2,6 +2,7 @@ package tn.esprit.autoloc.organizationservice.controller;
 
 import tn.esprit.autoloc.organizationservice.exception.NotFoundException;
 import tn.esprit.autoloc.organizationservice.model.Organization;
+import tn.esprit.autoloc.organizationservice.producer.OrganizationProducer; // AJOUT
 import tn.esprit.autoloc.organizationservice.repository.OrganizationRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,15 +16,22 @@ import java.util.UUID;
 public class OrganizationController {
 
     private final OrganizationRepository repository;
+    private final OrganizationProducer producer; // AJOUT
 
-    public OrganizationController(OrganizationRepository repository) {
+    public OrganizationController(OrganizationRepository repository, OrganizationProducer producer) { // AJOUT
         this.repository = repository;
+        this.producer = producer; // AJOUT
     }
 
     @PostMapping
     public ResponseEntity<Organization> create(@Valid @RequestBody Organization org) {
         org.setId(null);
-        return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(org));
+        Organization savedOrg = repository.save(org);
+
+        // AJOUT : Envoi du message RabbitMQ
+        producer.sendOrganizationCreatedMessage(savedOrg.getName());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedOrg);
     }
 
     @GetMapping
