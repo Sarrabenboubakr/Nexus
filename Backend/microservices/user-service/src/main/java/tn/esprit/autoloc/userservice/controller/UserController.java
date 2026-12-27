@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tn.esprit.autoloc.userservice.dto.UserRequest;
-import tn.esprit.autoloc.userservice.model.User;
+import tn.esprit.autoloc.userservice.dto.UserResponse;
 import tn.esprit.autoloc.userservice.service.UserService;
 
 import java.net.URI;
@@ -30,28 +30,28 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> findAll() {
-        return userService.findAll();
+    public List<UserResponse> findAll() {
+        return userService.findAll().stream().map(UserResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public User findById(@PathVariable UUID id) {
-        return userService.findById(id);
+    public UserResponse findById(@PathVariable UUID id) {
+        return UserResponse.from(userService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<User> create(@Valid @RequestBody UserRequest request) {
-        User user = userService.create(request);
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody UserRequest request) {
+        var user = userService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(user.getId())
                 .toUri();
-        return ResponseEntity.created(location).body(user);
+        return ResponseEntity.created(location).body(UserResponse.from(user));
     }
 
     @PutMapping("/{id}")
-    public User update(@PathVariable UUID id, @Valid @RequestBody UserRequest request) {
-        return userService.update(id, request);
+    public UserResponse update(@PathVariable UUID id, @Valid @RequestBody UserRequest request) {
+        return UserResponse.from(userService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
