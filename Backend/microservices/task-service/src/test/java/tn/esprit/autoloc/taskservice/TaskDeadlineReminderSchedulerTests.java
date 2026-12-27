@@ -59,7 +59,7 @@ class TaskDeadlineReminderSchedulerTests {
         return task;
     }
 
-    private TaskAssignment buildAssignment(Task task, Long userId, TaskAssignment.AssignmentStatus status) {
+    private TaskAssignment buildAssignment(Task task, String userId, TaskAssignment.AssignmentStatus status) {
         TaskAssignment assignment = new TaskAssignment();
         assignment.setTask(task);
         assignment.setUserId(userId);
@@ -71,7 +71,7 @@ class TaskDeadlineReminderSchedulerTests {
     @Test
     void taskDueTomorrow_publishesPersistentReminderForNonRejectedAssignees() {
         Task task = buildTask(1L, 10L, "Finaliser API", Task.TaskStatus.IN_PROGRESS, TOMORROW);
-        TaskAssignment accepted = buildAssignment(task, 42L, TaskAssignment.AssignmentStatus.ACCEPTED);
+        TaskAssignment accepted = buildAssignment(task, "42", TaskAssignment.AssignmentStatus.ACCEPTED);
 
         when(taskRepository.findByDueDateAndStatusNot(TOMORROW, Task.TaskStatus.DONE)).thenReturn(List.of(task));
         when(taskAssignmentRepository.findByTaskIdAndStatusNot(1L, TaskAssignment.AssignmentStatus.REJECTED))
@@ -92,7 +92,7 @@ class TaskDeadlineReminderSchedulerTests {
         TaskDeadlineReminderEvent event = eventCaptor.getValue();
         assertThat(event.taskId()).isEqualTo(1L);
         assertThat(event.projectId()).isEqualTo(10L);
-        assertThat(event.userId()).isEqualTo(42L);
+        assertThat(event.userId()).isEqualTo("42");
         assertThat(event.taskTitle()).isEqualTo("Finaliser API");
         assertThat(event.dueDate()).isEqualTo(TOMORROW);
 
@@ -130,7 +130,7 @@ class TaskDeadlineReminderSchedulerTests {
     @Test
     void rejectedAssignment_isIgnored() {
         Task task = buildTask(4L, 10L, "Tâche", Task.TaskStatus.TODO, TOMORROW);
-        TaskAssignment rejected = buildAssignment(task, 55L, TaskAssignment.AssignmentStatus.REJECTED);
+        TaskAssignment rejected = buildAssignment(task, "55", TaskAssignment.AssignmentStatus.REJECTED);
 
         when(taskRepository.findByDueDateAndStatusNot(TOMORROW, Task.TaskStatus.DONE)).thenReturn(List.of(task));
         when(taskAssignmentRepository.findByTaskIdAndStatusNot(4L, TaskAssignment.AssignmentStatus.REJECTED))
@@ -145,7 +145,7 @@ class TaskDeadlineReminderSchedulerTests {
     @Test
     void runningSchedulerTwiceSameDay_doesNotPublishDuplicate() {
         Task task = buildTask(5L, 10L, "Tâche urgente", Task.TaskStatus.TODO, TOMORROW);
-        TaskAssignment pending = buildAssignment(task, 77L, TaskAssignment.AssignmentStatus.PENDING);
+        TaskAssignment pending = buildAssignment(task, "77", TaskAssignment.AssignmentStatus.PENDING);
 
         when(taskRepository.findByDueDateAndStatusNot(TOMORROW, Task.TaskStatus.DONE)).thenReturn(List.of(task));
         when(taskAssignmentRepository.findByTaskIdAndStatusNot(5L, TaskAssignment.AssignmentStatus.REJECTED))
@@ -167,7 +167,7 @@ class TaskDeadlineReminderSchedulerTests {
     @Test
     void messageConverter_serializesLocalDateAsIsoJson() {
         JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter();
-        TaskDeadlineReminderEvent event = new TaskDeadlineReminderEvent(1L, 10L, 42L, "Finaliser API", TOMORROW);
+        TaskDeadlineReminderEvent event = new TaskDeadlineReminderEvent(1L, 10L, "42", "Finaliser API", TOMORROW);
 
         Message message = converter.toMessage(event, new MessageProperties());
         String json = new String(message.getBody(), StandardCharsets.UTF_8);
@@ -175,7 +175,7 @@ class TaskDeadlineReminderSchedulerTests {
         assertThat(json)
                 .contains("\"taskId\":1")
                 .contains("\"projectId\":10")
-                .contains("\"userId\":42")
+                .contains("\"userId\":\"42\"")
                 .contains("\"taskTitle\":\"Finaliser API\"")
                 .contains("\"dueDate\":\"2026-12-28\"");
     }
