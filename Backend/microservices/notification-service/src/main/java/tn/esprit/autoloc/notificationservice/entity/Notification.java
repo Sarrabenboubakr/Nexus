@@ -15,6 +15,8 @@ public class Notification {
     private String id;
 
     private String userId;
+    private Integer projectId;
+    private String eventId;
     private String title;
     private String message;
     private String type;
@@ -39,6 +41,14 @@ public class Notification {
 
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+
+    public void setProjectId(Integer projectId) {
+        this.projectId = projectId;
+    }
+
+    public void setEventId(String eventId) {
+        this.eventId = eventId;
     }
 
     public void setTitle(String title) {

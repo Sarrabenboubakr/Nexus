@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "project_participant")
@@ -25,7 +26,7 @@ public class ProjectParticipant {
     @JsonIgnore
     private Project project;
 
-    private Integer organizationId;
+    private UUID organizationId;
     private Integer partnershipId;
 
     private String status;

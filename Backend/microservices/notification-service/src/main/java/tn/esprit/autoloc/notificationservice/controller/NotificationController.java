@@ -70,6 +70,16 @@ public class NotificationController {
         );
     }
 
+    // READ BY PROJECT
+    @GetMapping("/project/{projectId}")
+    public ResponseEntity<List<Notification>> getNotificationsByProject(
+            @PathVariable Integer projectId) {
+
+        return ResponseEntity.ok(
+                notificationService.getNotificationsByProject(projectId)
+        );
+    }
+
     // UPDATE
     @PutMapping("/{id}")
     public ResponseEntity<Notification> updateNotification(

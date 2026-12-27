@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
+import java.util.UUID;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -23,8 +23,7 @@ public class Project {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    private Integer organizationId;
-
+    private UUID organizationId;
     @NotBlank
     @Size(max = 50)
     private String name;
