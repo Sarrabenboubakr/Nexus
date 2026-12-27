@@ -29,7 +29,8 @@ public class AuditChainService {
         AuditLog last = repository.findFirstByChainIndexIsNotNullOrderByChainIndexDesc().orElse(null);
 
         entry.setId(UUID.randomUUID().toString());
-        entry.setCreatedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        Instant when = entry.getCreatedAt() != null ? entry.getCreatedAt() : Instant.now();
+        entry.setCreatedAt(when.truncatedTo(ChronoUnit.SECONDS));
         entry.setChainIndex(last == null ? 1L : last.getChainIndex() + 1);
         entry.setPreviousHash(last == null ? GENESIS : last.getCurrentHash());
         entry.setCurrentHash(computeHash(entry));

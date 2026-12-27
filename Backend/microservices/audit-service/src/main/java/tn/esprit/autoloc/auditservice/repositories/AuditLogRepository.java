@@ -22,4 +22,7 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
     Optional<AuditLog> findFirstByChainIndexIsNotNullOrderByChainIndexDesc();
 
     List<AuditLog> findByChainIndexIsNotNullOrderByChainIndexAsc();
+
+    long countByUserIdAndActionAndCreatedAtBetweenAndChainIndexIsNotNull(
+            String userId, String action, Instant from, Instant to);
 }
