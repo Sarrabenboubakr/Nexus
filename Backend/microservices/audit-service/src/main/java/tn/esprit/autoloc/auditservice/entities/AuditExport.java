@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.auditservice.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -31,6 +32,10 @@ public class AuditExport {
 
     @Column(length = 500)
     private String fileUrl;
+
+    @JsonIgnore
+    @Column(length = 1_000_000)
+    private String content;
 
     @Column(length = 30)
     private String status;             // PENDING, COMPLETED, FAILED

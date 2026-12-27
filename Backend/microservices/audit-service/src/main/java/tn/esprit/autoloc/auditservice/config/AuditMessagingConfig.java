@@ -29,4 +29,15 @@ public class AuditMessagingConfig {
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();
     }
+    public static final String DOSSIER_QUEUE = "audit.dossier.queue";
+
+    @Bean
+    public Queue dossierQueue() {
+        return QueueBuilder.durable(DOSSIER_QUEUE).build();
+    }
+
+    @Bean
+    public Binding dossierBinding(Queue dossierQueue, TopicExchange nexusExchange) {
+        return BindingBuilder.bind(dossierQueue).to(nexusExchange).with("dossier.requested");
+    }
 }
