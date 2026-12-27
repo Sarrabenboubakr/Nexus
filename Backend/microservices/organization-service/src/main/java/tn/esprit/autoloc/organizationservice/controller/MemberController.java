@@ -8,6 +8,11 @@ import tn.esprit.autoloc.organizationservice.model.Team;
 import tn.esprit.autoloc.organizationservice.repository.MemberRepository;
 import tn.esprit.autoloc.organizationservice.repository.OrganizationRepository;
 import tn.esprit.autoloc.organizationservice.repository.TeamRepository;
+import tn.esprit.autoloc.organizationservice.messaging.OrganizationEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import java.util.Map;
+import tn.esprit.autoloc.organizationservice.client.UserDirectory;
+import tn.esprit.autoloc.organizationservice.dto.MemberDetails;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +30,16 @@ public class MemberController {
     private final OrganizationRepository organizationRepository;
     private final TeamRepository teamRepository;
 
+    private final ApplicationEventPublisher events;
+    private final UserDirectory userDirectory;
+
     public MemberController(MemberRepository memberRepository,
                             OrganizationRepository organizationRepository,
-                            TeamRepository teamRepository) {
+                            TeamRepository teamRepository,
+                            ApplicationEventPublisher events,
+                            UserDirectory userDirectory) {
+        this.events = events;
+        this.userDirectory = userDirectory;
         this.memberRepository = memberRepository;
         this.organizationRepository = organizationRepository;
         this.teamRepository = teamRepository;
@@ -43,6 +55,14 @@ public class MemberController {
         // CORRECTION ICI : ajout du tiret du bas (_)
         if (memberRepository.existsByOrganization_IdAndUserId(orgId, member.getUserId())) {
             throw new BadRequestException("Cet utilisateur est deja membre de cette organisation");
+        }
+
+        // Synchrone 1 : organisation active et compte existant dans user-service
+        if (!"ACTIVE".equals(org.getStatus())) {
+            throw new BadRequestException("Organisation inactive : ajout impossible");
+        }
+        if (userDirectory.find(member.getUserId()).isEmpty()) {
+            throw new NotFoundException("Utilisateur introuvable : " + member.getUserId());
         }
 
         member.setId(null);
@@ -67,6 +87,15 @@ public class MemberController {
         }
         // CORRECTION ICI : ajout du tiret du bas (_)
         return memberRepository.findByOrganization_Id(orgId);
+    }
+
+    // Synchrone 2 : annuaire des membres avec leur identite
+    @GetMapping("/organizations/{orgId}/members/details")
+    @Transactional(readOnly = true)
+    public List<MemberDetails> getDetails(@PathVariable UUID orgId) {
+        return getByOrganization(orgId).stream()
+                .map(m -> MemberDetails.of(m, userDirectory.find(m.getUserId()).orElse(null)))
+                .toList();
     }
 
     @GetMapping("/members/{id}")
@@ -94,6 +123,8 @@ public class MemberController {
             throw new BadRequestException("Ce membre n'appartient pas a cette organisation");
         }
         memberRepository.delete(member);
+        events.publishEvent(OrganizationEvent.of("member.removed", Map.of(
+                "memberId", memberId, "userId", member.getUserId(), "organizationId", orgId)));
         return ResponseEntity.noContent().build();
     }
 }
