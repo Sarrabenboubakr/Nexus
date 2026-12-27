@@ -43,6 +43,9 @@ public class AuditLog {
     @Column(length = 64)
     private String currentHash;
 
+    @Column(unique = true)
+    private Long chainIndex;
+
     private Instant createdAt;
 
     @PrePersist
