@@ -70,6 +70,9 @@ public class TaskService {
         }
         task.setStartDate(updatedTask.getStartDate());
         task.setDueDate(updatedTask.getDueDate());
+        if (updatedTask.getEstimatedHours() != null) {
+            task.setEstimatedHours(updatedTask.getEstimatedHours());
+        }
 
         Task savedTask = taskRepository.save(task);
 
@@ -96,6 +99,9 @@ public class TaskService {
         }
         if (task.getTitle() == null || task.getTitle().isBlank()) {
             throw badRequest("title is required");
+        }
+        if (task.getEstimatedHours() != null && task.getEstimatedHours() <= 0) {
+            throw badRequest("estimatedHours must be greater than 0");
         }
         LocalDate start = task.getStartDate();
         LocalDate due = task.getDueDate();

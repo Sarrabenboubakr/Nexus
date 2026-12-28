@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.taskservice.entity;
 
 import jakarta.persistence.*;
@@ -34,6 +33,9 @@ public class Task {
     private LocalDate startDate;
     private LocalDate dueDate;
 
+    @Column(name = "estimated_hours")
+    private Integer estimatedHours;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -61,8 +63,6 @@ public class Task {
 
     public Task() {}
 
-    // Getters and Setters
-
     public Long getId() { return id; }
     public Long getProjectId() { return projectId; }
     public void setProjectId(Long projectId) { this.projectId = projectId; }
@@ -80,6 +80,8 @@ public class Task {
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public Integer getEstimatedHours() { return estimatedHours; }
+    public void setEstimatedHours(Integer estimatedHours) { this.estimatedHours = estimatedHours; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

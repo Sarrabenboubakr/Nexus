@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.autoloc.taskservice.dto.MilestoneSummaryDto;
+import tn.esprit.autoloc.taskservice.dto.ProjectMemberDto;
 import tn.esprit.autoloc.taskservice.dto.ProjectSummaryDto;
 
 import java.util.List;
@@ -67,6 +68,22 @@ public class ProjectServiceClient {
         } catch (RestClientException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Failed to retrieve milestones of project " + projectId, ex);
+        }
+    }
+
+    public List<ProjectMemberDto> getMembersByProject(Long projectId) {
+        try {
+            List<ProjectMemberDto> members = restClient.get()
+                    .uri("/api/projects/{id}/members", projectId)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<ProjectMemberDto>>() {});
+            return members != null ? members : List.of();
+        } catch (ResourceAccessException ex) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "project-service is unreachable", ex);
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "Failed to retrieve members of project " + projectId, ex);
         }
     }
 }
