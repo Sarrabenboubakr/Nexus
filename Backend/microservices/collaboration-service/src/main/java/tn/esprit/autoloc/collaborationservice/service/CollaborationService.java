@@ -25,6 +25,7 @@ public class CollaborationService {
     public Discussion createDiscussion(Discussion discussion) {
         discussion.setId(null);
         discussion.setCreatedAt(LocalDateTime.now());
+        discussion.setClosed(false);
         return discussionRepository.save(discussion);
     }
 
@@ -42,13 +43,15 @@ public class CollaborationService {
         Discussion existing = findDiscussion(id);
         existing.setTitre(input.getTitre());
         existing.setDescription(input.getDescription());
-        existing.setClosed(input.isClosed());
+        if (input.getClosed() != null) {
+            existing.setClosed(input.getClosed());
+        }
         return discussionRepository.save(existing);
     }
 
     public void deleteDiscussion(String id) {
         findDiscussion(id);
-        messageRepository.deleteByDiscussionId(id);   // suppression en cascade
+        messageRepository.deleteByDiscussionId(id);
         discussionRepository.deleteById(id);
     }
 
@@ -56,7 +59,7 @@ public class CollaborationService {
 
     public Message addMessage(String discussionId, Message message) {
         Discussion discussion = findDiscussion(discussionId);
-        if (discussion.isClosed()) {
+        if (Boolean.TRUE.equals(discussion.getClosed())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La discussion est fermée");
         }
         message.setId(null);

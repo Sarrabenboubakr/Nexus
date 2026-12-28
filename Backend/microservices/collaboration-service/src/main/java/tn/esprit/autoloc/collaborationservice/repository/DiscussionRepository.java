@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface DiscussionRepository extends MongoRepository<Discussion, String> {
     List<Discussion> findByClosed(boolean closed);
+    List<Discussion> findByProjectId(String projectId);
+    List<Discussion> findByProjectIdAndClosedFalse(String projectId);
+    List<Discussion> findByCreatedBy(String createdBy);
 }
