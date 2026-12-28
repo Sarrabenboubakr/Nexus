@@ -26,7 +26,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.autoloc.taskservice.client.ProjectServiceClient;
 import tn.esprit.autoloc.taskservice.config.RabbitMQConfig;
+import tn.esprit.autoloc.taskservice.dto.ProjectSummaryDto;
 import tn.esprit.autoloc.taskservice.entity.Task;
 import tn.esprit.autoloc.taskservice.event.TaskStatusChangedEvent;
 import tn.esprit.autoloc.taskservice.messaging.TaskStatusEventPublisher;
@@ -47,6 +49,7 @@ class TaskStatusEventPublishingTests {
 
     private TaskRepository taskRepository;
     private RabbitTemplate rabbitTemplate;
+    private ProjectServiceClient projectServiceClient;
     private TaskService taskService;
     private TransactionTemplate transactionTemplate;
 
@@ -55,9 +58,14 @@ class TaskStatusEventPublishingTests {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(TestConfig.class);
         taskRepository = context.getBean(TaskRepository.class);
         rabbitTemplate = context.getBean(RabbitTemplate.class);
+        projectServiceClient = context.getBean(ProjectServiceClient.class);
         taskService = context.getBean(TaskService.class);
         transactionTemplate = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
-        reset(taskRepository, rabbitTemplate);
+        reset(taskRepository, rabbitTemplate, projectServiceClient);
+        when(projectServiceClient.getProjectById(anyLong())).thenAnswer(inv -> {
+            Long id = inv.getArgument(0);
+            return new ProjectSummaryDto(id.intValue(), 1, "Project " + id, null, null, "IN_PROGRESS", "HIGH");
+        });
     }
 
     @Configuration
@@ -72,6 +80,11 @@ class TaskStatusEventPublishingTests {
         @Bean
         RabbitTemplate rabbitTemplate() {
             return mock(RabbitTemplate.class);
+        }
+
+        @Bean
+        ProjectServiceClient projectServiceClient() {
+            return mock(ProjectServiceClient.class);
         }
 
         @Bean
@@ -112,8 +125,10 @@ class TaskStatusEventPublishingTests {
         }
 
         @Bean
-        TaskService taskService(TaskRepository taskRepository, ApplicationEventPublisher publisher) {
-            return new TaskService(taskRepository, publisher);
+        TaskService taskService(TaskRepository taskRepository,
+                                ApplicationEventPublisher publisher,
+                                ProjectServiceClient projectServiceClient) {
+            return new TaskService(taskRepository, publisher, projectServiceClient);
         }
 
         @Bean
