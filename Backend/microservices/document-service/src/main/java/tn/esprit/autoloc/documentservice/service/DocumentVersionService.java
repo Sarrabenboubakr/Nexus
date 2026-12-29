@@ -38,11 +38,24 @@ public class DocumentVersionService {
     @Transactional
     public DocumentVersion create(DocumentVersionRequest request) {
         Document document = findDocument(request.documentId());
+        if ("ARCHIVED".equalsIgnoreCase(document.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot create a version for an archived document");
+        }
+        DocumentVersion previousVersion = documentVersionRepository
+                .findFirstByDocument_IdOrderByVersionNumberDesc(document.getId());
+        int previousVersionNumber = previousVersion == null ? 0 : previousVersion.getVersionNumber();
+        if (request.versionNumber() != previousVersionNumber + 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Version number must be the next sequence number");
+        }
         DocumentVersion version = new DocumentVersion(request.versionNumber(), request.fileUrl(),
                 request.storageKey(), request.fileSize(), request.sha256Hash(), request.uploadedBy(),
                 request.validationStatus(), Boolean.TRUE.equals(request.locked()));
         document.addVersion(version);
-        return documentVersionRepository.save(version);
+        DocumentVersion savedVersion = documentVersionRepository.save(version);
+        document.setCurrentVersion(savedVersion);
+        documentRepository.save(document);
+        return savedVersion;
     }
 
     public DocumentVersion update(UUID id, DocumentVersionRequest request) {
