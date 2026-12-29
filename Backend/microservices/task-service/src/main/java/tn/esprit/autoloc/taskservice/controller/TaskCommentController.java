@@ -6,6 +6,7 @@ import tn.esprit.autoloc.taskservice.service.TaskCommentService;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/task-comments")
@@ -24,7 +25,7 @@ public class TaskCommentController {
     }
 
     @GetMapping("/{id}")
-    public TaskComment getById(@PathVariable Long id) {
+    public TaskComment getById(@PathVariable UUID id) {
         return service.getCommentById(id);
     }
 
@@ -34,13 +35,13 @@ public class TaskCommentController {
     }
 
     @PutMapping("/{id}")
-    public TaskComment update(@PathVariable Long id,
+    public TaskComment update(@PathVariable UUID id,
                               @RequestBody TaskComment comment) {
         return service.updateComment(id, comment);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteComment(id);
     }
 }

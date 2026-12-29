@@ -8,6 +8,7 @@ import tn.esprit.autoloc.projectservice.entity.Milestone;
 import tn.esprit.autoloc.projectservice.service.MilestoneService;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,28 +18,28 @@ public class MilestoneController {
 
     @PostMapping("/api/projects/{projectId}/milestones")
     @ResponseStatus(HttpStatus.CREATED)
-    public Milestone create(@PathVariable Integer projectId, @Valid @RequestBody Milestone m) {
+    public Milestone create(@PathVariable UUID projectId, @Valid @RequestBody Milestone m) {
         return service.create(projectId, m);
     }
 
     @GetMapping("/api/projects/{projectId}/milestones")
-    public List<Milestone> byProject(@PathVariable Integer projectId) {
+    public List<Milestone> byProject(@PathVariable UUID projectId) {
         return service.findByProject(projectId);
     }
 
     @GetMapping("/api/milestones/{id}")
-    public Milestone one(@PathVariable Integer id) {
+    public Milestone one(@PathVariable UUID id) {
         return service.findById(id);
     }
 
     @PutMapping("/api/milestones/{id}")
-    public Milestone update(@PathVariable Integer id, @Valid @RequestBody Milestone m) {
+    public Milestone update(@PathVariable UUID id, @Valid @RequestBody Milestone m) {
         return service.update(id, m);
     }
 
     @DeleteMapping("/api/milestones/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Integer id) {
+    public void delete(@PathVariable UUID id) {
         service.delete(id);
     }
 }

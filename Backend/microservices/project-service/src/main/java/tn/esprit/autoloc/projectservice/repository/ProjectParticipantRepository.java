@@ -4,10 +4,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import tn.esprit.autoloc.projectservice.entity.ProjectParticipant;
 
 import java.util.List;
+import java.util.UUID;
 
-public interface ProjectParticipantRepository extends JpaRepository<ProjectParticipant, Integer> {
+public interface ProjectParticipantRepository extends JpaRepository<ProjectParticipant, UUID> {
 
-    List<ProjectParticipant> findByProjectId(Integer projectId);
+    List<ProjectParticipant> findByProjectId(UUID projectId);
 
-    void deleteByProjectId(Integer projectId);
+    void deleteByProjectId(UUID projectId);
 }

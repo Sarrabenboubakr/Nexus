@@ -8,6 +8,7 @@ import tn.esprit.autoloc.projectservice.entity.ProjectMember;
 import tn.esprit.autoloc.projectservice.service.ProjectMemberService;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,28 +18,28 @@ public class ProjectMemberController {
 
     @PostMapping("/api/projects/{projectId}/members")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectMember create(@PathVariable Integer projectId, @Valid @RequestBody ProjectMember m) {
+    public ProjectMember create(@PathVariable UUID projectId, @Valid @RequestBody ProjectMember m) {
         return service.create(projectId, m);
     }
 
     @GetMapping("/api/projects/{projectId}/members")
-    public List<ProjectMember> byProject(@PathVariable Integer projectId) {
+    public List<ProjectMember> byProject(@PathVariable UUID projectId) {
         return service.findByProject(projectId);
     }
 
     @GetMapping("/api/members/{id}")
-    public ProjectMember one(@PathVariable Integer id) {
+    public ProjectMember one(@PathVariable UUID id) {
         return service.findById(id);
     }
 
     @PutMapping("/api/members/{id}")
-    public ProjectMember update(@PathVariable Integer id, @Valid @RequestBody ProjectMember m) {
+    public ProjectMember update(@PathVariable UUID id, @Valid @RequestBody ProjectMember m) {
         return service.update(id, m);
     }
 
     @DeleteMapping("/api/members/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Integer id) {
+    public void delete(@PathVariable UUID id) {
         service.delete(id);
     }
 }

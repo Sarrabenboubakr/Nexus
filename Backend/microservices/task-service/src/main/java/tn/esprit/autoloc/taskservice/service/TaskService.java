@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class TaskService {
@@ -42,7 +43,7 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
-    public Task getTaskById(Long id) {
+    public Task getTaskById(UUID id) {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
     }
@@ -54,7 +55,7 @@ public class TaskService {
     }
 
     @Transactional
-    public Task updateTask(Long id, Task updatedTask) {
+    public Task updateTask(UUID id, Task updatedTask) {
         Task task = getTaskById(id);
         validateTaskWithProject(updatedTask);
         Task.TaskStatus oldStatus = task.getStatus();
@@ -89,7 +90,7 @@ public class TaskService {
         return savedTask;
     }
 
-    public void deleteTask(Long id) {
+    public void deleteTask(UUID id) {
         taskRepository.delete(getTaskById(id));
     }
 
@@ -122,7 +123,7 @@ public class TaskService {
             MilestoneSummaryDto milestone = projectServiceClient
                     .getMilestonesByProject(task.getProjectId())
                     .stream()
-                    .filter(m -> m.id() != null && m.id().longValue() == task.getMilestoneId())
+                    .filter(m -> m.id() != null && m.id().equals(task.getMilestoneId()))
                     .findFirst()
                     .orElseThrow(() -> badRequest(
                             "Milestone does not belong to project " + task.getProjectId()));

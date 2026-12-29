@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class TaskCommentService {
@@ -21,7 +22,7 @@ public class TaskCommentService {
         return repository.findAll();
     }
 
-    public TaskComment getCommentById(Long id) {
+    public TaskComment getCommentById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Comment not found"));
@@ -31,7 +32,7 @@ public class TaskCommentService {
         return repository.save(comment);
     }
 
-    public TaskComment updateComment(Long id, TaskComment updated) {
+    public TaskComment updateComment(UUID id, TaskComment updated) {
         TaskComment comment = getCommentById(id);
 
         comment.setTask(updated.getTask());
@@ -41,7 +42,7 @@ public class TaskCommentService {
         return repository.save(comment);
     }
 
-    public void deleteComment(Long id) {
+    public void deleteComment(UUID id) {
         repository.delete(getCommentById(id));
     }
 }

@@ -6,6 +6,7 @@ import tn.esprit.autoloc.taskservice.service.TaskDependencyService;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/task-dependencies")
@@ -24,7 +25,7 @@ public class TaskDependencyController {
     }
 
     @GetMapping("/{id}")
-    public TaskDependency getById(@PathVariable Long id) {
+    public TaskDependency getById(@PathVariable UUID id) {
         return service.getDependencyById(id);
     }
 
@@ -34,13 +35,13 @@ public class TaskDependencyController {
     }
 
     @PutMapping("/{id}")
-    public TaskDependency update(@PathVariable Long id,
+    public TaskDependency update(@PathVariable UUID id,
                                  @RequestBody TaskDependency dependency) {
         return service.updateDependency(id, dependency);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteDependency(id);
     }
 }

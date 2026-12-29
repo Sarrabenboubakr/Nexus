@@ -2,7 +2,10 @@ package tn.esprit.autoloc.taskservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "task_assignments",
@@ -12,8 +15,10 @@ import java.time.LocalDateTime;
 public class TaskAssignment {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36, nullable = false, updatable = false)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
@@ -23,8 +28,9 @@ public class TaskAssignment {
     @Column(name = "user_id", nullable = false, length = 36)
     private String userId;
 
-    @Column(name = "assigned_by", nullable = false)
-    private Long assignedBy;
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "assigned_by", nullable = false, length = 36)
+    private UUID assignedBy;
 
     @Column(name = "assigned_at", updatable = false)
     private LocalDateTime assignedAt;
@@ -43,13 +49,13 @@ public class TaskAssignment {
 
     public TaskAssignment() {}
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public Task getTask() { return task; }
     public void setTask(Task task) { this.task = task; }
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
-    public Long getAssignedBy() { return assignedBy; }
-    public void setAssignedBy(Long assignedBy) { this.assignedBy = assignedBy; }
+    public UUID getAssignedBy() { return assignedBy; }
+    public void setAssignedBy(UUID assignedBy) { this.assignedBy = assignedBy; }
     public LocalDateTime getAssignedAt() { return assignedAt; }
     public AssignmentStatus getStatus() { return status; }
     public void setStatus(AssignmentStatus status) { this.status = status; }

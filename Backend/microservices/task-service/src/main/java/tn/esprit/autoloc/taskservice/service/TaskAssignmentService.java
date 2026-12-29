@@ -12,6 +12,7 @@ import tn.esprit.autoloc.taskservice.repository.TaskAssignmentRepository;
 import tn.esprit.autoloc.taskservice.repository.TaskRepository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class TaskAssignmentService {
@@ -35,7 +36,7 @@ public class TaskAssignmentService {
         return repository.findAll();
     }
 
-    public TaskAssignment getAssignmentById(Long id) {
+    public TaskAssignment getAssignmentById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Assignment not found"));
     }
@@ -52,7 +53,7 @@ public class TaskAssignmentService {
     }
 
     @Transactional
-    public TaskAssignment updateAssignment(Long id, TaskAssignment updated) {
+    public TaskAssignment updateAssignment(UUID id, TaskAssignment updated) {
         TaskAssignment assignment = getAssignmentById(id);
 
         // Un refus reste toujours possible
@@ -73,7 +74,7 @@ public class TaskAssignmentService {
         return repository.save(assignment);
     }
 
-    public void deleteAssignment(Long id) {
+    public void deleteAssignment(UUID id) {
         repository.delete(getAssignmentById(id));
     }
 

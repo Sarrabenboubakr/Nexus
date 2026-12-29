@@ -3,9 +3,10 @@ package tn.esprit.autoloc.auditservice.dto;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 public record ProjectGovernanceReport(
-        Integer projectId,
+        UUID projectId,
         String projectName,
         String projectStatus,
         Instant auditedAt,
@@ -16,7 +17,7 @@ public record ProjectGovernanceReport(
         List<TimelineEntry> timeline  // événements triés par date
 ) {
     public record Violation(String rule, String severity, int penalty,
-                            String message, List<Long> elementIds) {
+                            String message, List<UUID> elementIds) {
     }
 
     public record TimelineEntry(LocalDate date, String type, String description) {

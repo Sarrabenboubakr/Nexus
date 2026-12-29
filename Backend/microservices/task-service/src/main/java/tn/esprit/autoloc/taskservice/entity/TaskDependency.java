@@ -2,6 +2,9 @@
 package tn.esprit.autoloc.taskservice.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.UUID;
 
 @Entity
 @Table(name = "task_dependencies",
@@ -11,8 +14,10 @@ import jakarta.persistence.*;
 public class TaskDependency {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36, nullable = false, updatable = false)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
@@ -35,7 +40,7 @@ public class TaskDependency {
 
     public TaskDependency() {}
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public Task getTask() { return task; }
     public void setTask(Task task) { this.task = task; }
     public Task getDependsOnTask() { return dependsOnTask; }

@@ -2,6 +2,8 @@ package tn.esprit.autoloc.taskservice.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import java.util.UUID;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ProjectMemberDto(Long id, Long userId, String role, String status) {
+public record ProjectMemberDto(UUID id, UUID userId, String role, String status) {
 }

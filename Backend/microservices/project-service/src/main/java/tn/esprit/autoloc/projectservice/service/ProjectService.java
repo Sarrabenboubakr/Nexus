@@ -14,8 +14,6 @@ import tn.esprit.autoloc.projectservice.repository.MilestoneRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectMemberRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectParticipantRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectRepository;
-import feign.FeignException;
-import tn.esprit.autoloc.projectservice.client.TaskClient;
 import tn.esprit.autoloc.projectservice.client.TaskDto;
 
 import java.util.List;
@@ -53,7 +51,7 @@ public class ProjectService {
         String performedBy = saved.getCreatedBy() != null
                 ? String.valueOf(saved.getCreatedBy())
                 : "system";
-        eventPublisher.projectCreated(saved.getId().longValue(), performedBy);
+        eventPublisher.projectCreated(saved.getId(), performedBy);
         return saved;
     }
 
@@ -65,12 +63,12 @@ public class ProjectService {
         return repo.findByOrganizationId(organizationId);
     }
 
-    public Project findById(Integer id) {
+    public Project findById(UUID id) {
         return repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Project " + id + " introuvable"));
     }
 
-    public Project update(Integer id, Project data) {
+    public Project update(UUID id, Project data) {
         Project p = findById(id);
         boolean wasClosed = isClosedStatus(p.getStatus());
 
@@ -92,7 +90,7 @@ public class ProjectService {
             String performedBy = saved.getCreatedBy() != null
                     ? String.valueOf(saved.getCreatedBy())
                     : "system";
-            eventPublisher.projectClosed(saved.getId().longValue(), performedBy);
+            eventPublisher.projectClosed(saved.getId(), performedBy);
         }
         return saved;
     }
@@ -105,7 +103,7 @@ public class ProjectService {
         return "DONE".equalsIgnoreCase(normalized) || "COMPLETED".equalsIgnoreCase(normalized);
     }
 
-    private void checkTasksDone(Integer projectId) {
+    private void checkTasksDone(UUID projectId) {
         List<TaskDto> tasks;
         try {
             tasks = taskClient.findAll();
@@ -116,7 +114,7 @@ public class ProjectService {
         }
 
         boolean unfinished = tasks.stream()
-                .filter(t -> Objects.equals(t.projectId(), Long.valueOf(projectId)))
+                .filter(t -> Objects.equals(t.projectId(), projectId))
                 .anyMatch(t -> !"DONE".equals(t.status()));
 
         if (unfinished) {
@@ -126,7 +124,7 @@ public class ProjectService {
     }
 
     @Transactional
-    public void delete(Integer id) {
+    public void delete(UUID id) {
         Project p = findById(id);
         milestoneRepo.deleteByProjectId(id);
         memberRepo.deleteByProjectId(id);

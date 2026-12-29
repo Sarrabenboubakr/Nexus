@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -18,7 +19,7 @@ public class ProjectClientFallbackFactory implements FallbackFactory<ProjectClie
         return new ProjectClient() {
 
             @Override
-            public ProjectDto getProject(Integer id) {
+            public ProjectDto getProject(UUID id) {
                 for (Throwable t = cause; t != null; t = t.getCause()) {
                     if (t instanceof FeignException fe && fe.status() == 404) {
                         return null; // projet inconnu
@@ -28,7 +29,7 @@ public class ProjectClientFallbackFactory implements FallbackFactory<ProjectClie
             }
 
             @Override
-            public List<MilestoneDto> listMilestones(Integer id) {
+            public List<MilestoneDto> listMilestones(UUID id) {
                 throw unavailable(cause);
             }
         };

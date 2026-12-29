@@ -20,6 +20,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
@@ -113,7 +114,7 @@ public class TaskDeadlineReminderScheduler {
         return publishedCount;
     }
 
-    public static String buildReminderKey(Long taskId, String userId, LocalDate dueDate) {
+    public static String buildReminderKey(UUID taskId, String userId, LocalDate dueDate) {
         return taskId + ":" + userId + ":" + dueDate;
     }
 }
