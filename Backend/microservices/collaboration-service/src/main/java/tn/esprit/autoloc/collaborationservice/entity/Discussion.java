@@ -18,6 +18,8 @@ public class Discussion {
     @Id
     private String id;
 
+    private String projectId;          // id du projet lié (si créée automatiquement via RabbitMQ)
+
     @NotBlank(message = "Le titre est obligatoire")
     private String titre;
 

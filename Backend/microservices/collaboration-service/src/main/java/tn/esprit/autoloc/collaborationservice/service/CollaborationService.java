@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.collaborationservice.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,6 +14,7 @@ import tn.esprit.autoloc.collaborationservice.repository.MessageRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CollaborationService {
@@ -26,6 +28,29 @@ public class CollaborationService {
         discussion.setId(null);
         discussion.setCreatedAt(LocalDateTime.now());
         return discussionRepository.save(discussion);
+    }
+
+    public Discussion initializeProjectDiscussion(String projectId, String performedBy) {
+        return discussionRepository.findByProjectId(projectId)
+                .orElseGet(() -> {
+                    Discussion discussion = new Discussion();
+                    discussion.setProjectId(projectId);
+                    discussion.setTitre("Espace de discussion - Projet #" + projectId);
+                    discussion.setDescription("Espace de collaboration créé automatiquement pour le projet " + projectId);
+                    discussion.setCreatedBy(performedBy != null && !performedBy.isBlank() ? performedBy : "system");
+                    discussion.setCreatedAt(LocalDateTime.now());
+                    discussion.setClosed(false);
+                    Discussion saved = discussionRepository.save(discussion);
+                    log.info("Espace de discussion créé automatiquement [discussionId={}, projectId={}]",
+                            saved.getId(), projectId);
+                    return saved;
+                });
+    }
+
+    public Discussion findDiscussionByProjectId(String projectId) {
+        return discussionRepository.findByProjectId(projectId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Discussion introuvable pour le projet : " + projectId));
     }
 
     public List<Discussion> findAllDiscussions() {

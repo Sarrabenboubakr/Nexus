@@ -3,9 +3,12 @@ package tn.esprit.autoloc.collaborationservice;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.context.annotation.Import;
+import tn.esprit.autoloc.rabbitmq.config.RabbitMQConfig;
 
 @SpringBootApplication
 @EnableDiscoveryClient
+@Import(RabbitMQConfig.class)
 public class CollaborationServiceApplication {
 
     public static void main(String[] args) {
