@@ -1,9 +1,10 @@
-
 package tn.esprit.autoloc.taskservice.service;
 
 import tn.esprit.autoloc.taskservice.entity.TaskComment;
 import tn.esprit.autoloc.taskservice.repository.TaskCommentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -22,7 +23,8 @@ public class TaskCommentService {
 
     public TaskComment getCommentById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Comment not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Comment not found"));
     }
 
     public TaskComment createComment(TaskComment comment) {
