@@ -28,7 +28,7 @@ def get_all_budgets(service: BudgetService = Depends(get_budget_service)):
 
 @router.get("/project/{project_id}", response_model=list[BudgetResponse])
 def get_budgets_by_project(
-        project_id: int,
+        project_id: str,
         service: BudgetService = Depends(get_budget_service)
 ):
     return service.get_budgets_by_project(project_id)
@@ -36,7 +36,7 @@ def get_budgets_by_project(
 
 @router.get("/organization/{organization_id}", response_model=list[BudgetResponse])
 def get_budgets_by_organization(
-        organization_id: int,
+        organization_id: str,
         service: BudgetService = Depends(get_budget_service)
 ):
     return service.get_budgets_by_organization(organization_id)

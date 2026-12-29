@@ -1,9 +1,11 @@
 
 from sqlalchemy.orm import Session
 
+from app.messaging.rabbit_publisher import publish_alert_detected
 from app.models.budget_alert import BudgetAlert
 from app.repositories.alert_repository import AlertRepository
 from app.repositories.budget_repository import BudgetRepository
+from app.repositories.expense_repository import ExpenseRepository
 
 
 class AlertService:
@@ -12,6 +14,7 @@ class AlertService:
         self.db = db
         self.repository = AlertRepository(db)
         self.budget_repository = BudgetRepository(db)
+        self.expense_repository = ExpenseRepository(db)
 
     def get_all_alerts(self):
         return self.repository.get_all()
@@ -34,7 +37,26 @@ class AlertService:
             return None
 
         alert = BudgetAlert(**alert_data)
-        return self.repository.create(alert)
+        saved = self.repository.create(alert)
+
+        target_user_id = str(budget.organization_id)
+        if saved.expense_id is not None:
+            expense = self.expense_repository.get_by_id(saved.expense_id)
+            if expense is not None and expense.user_id:
+                target_user_id = str(expense.user_id)
+
+        publish_alert_detected(
+            alert_id=saved.id,
+            user_id=target_user_id,
+            title=f"Alerte budget ({saved.level or 'INFO'})",
+            message=saved.message,
+            alert_type=saved.type,
+            budget_id=saved.budget_id,
+            project_id=str(budget.project_id),
+            organization_id=str(budget.organization_id),
+            level=saved.level,
+        )
+        return saved
 
     def mark_alert_as_read(self, alert_id: int):
         alert = self.repository.get_by_id(alert_id)

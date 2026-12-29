@@ -64,7 +64,6 @@ public class ProjectEventPublisher {
     }
 
     // 2. Création d'un projet avec un identifiant
-    public void projectCreated(Long id) {
     public void projectCreated(UUID id) {
         projectCreated(id, "system");
     }
@@ -74,7 +73,6 @@ public class ProjectEventPublisher {
     }
 
     // 3. Fermeture d'un projet
-    public void projectClosed(Long id) {
     public void projectClosed(UUID id) {
         projectClosed(id, "system");
     }
@@ -84,12 +82,6 @@ public class ProjectEventPublisher {
     }
 
     // 4. Méthode commune pour envoyer les événements RabbitMQ
-    private void send(String key, Long id, String performedBy) {
-
-        String actor = (performedBy != null && !performedBy.isBlank())
-                ? performedBy
-                : "system";
-
     private void send(String key, UUID id, String performedBy) {
         String actor = (performedBy != null && !performedBy.isBlank()) ? performedBy : "system";
         NexusEvent event = new NexusEvent(

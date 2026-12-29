@@ -19,10 +19,10 @@ class BudgetService:
     def get_budget_by_id(self, budget_id: int):
         return self.repository.get_by_id(budget_id)
 
-    def get_budgets_by_project(self, project_id: int):
+    def get_budgets_by_project(self, project_id: str):
         return self.repository.get_by_project(project_id)
 
-    def get_budgets_by_organization(self, organization_id: int):
+    def get_budgets_by_organization(self, organization_id: str):
         return self.repository.get_by_organization(organization_id)
 
     def create_budget(self, budget_data: dict):

@@ -27,8 +27,8 @@ def _check_dates(start: date | None, end: date | None) -> None:
 class BudgetCreate(_BudgetBase):
     """Données pour créer un budget."""
 
-    project_id: int = Field(gt=0)          # id externe (autre microservice)
-    organization_id: int = Field(gt=0)     # id externe (autre microservice)
+    project_id: str = Field(min_length=1, max_length=36)          # UUID externe
+    organization_id: str = Field(min_length=1, max_length=36)     # UUID externe
     total_amount: Decimal = Field(gt=0, max_digits=15, decimal_places=2)
     currency: str = Field(default="TND", min_length=1, max_length=10)
     status: BudgetStatus = BudgetStatus.ACTIVE
@@ -79,8 +79,8 @@ class BudgetResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    project_id: int
-    organization_id: int
+    project_id: str
+    organization_id: str
     total_amount: Decimal
     currency: str | None
     status: str | None  # str (pas l'enum) : on affiche ce qui est en base sans planter

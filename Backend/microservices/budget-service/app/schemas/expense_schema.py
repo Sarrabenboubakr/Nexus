@@ -20,10 +20,10 @@ class ExpenseCreate(_ExpenseBase):
     category: str = Field(min_length=1, max_length=100)
     amount: Decimal = Field(gt=0, max_digits=15, decimal_places=2)
     expense_date: date
-    user_id: int = Field(gt=0)
+    user_id: str = Field(min_length=1, max_length=36)
     description: str | None = None
     status: ExpenseStatus = ExpenseStatus.PENDING
-    approver_id: int | None = Field(default=None, gt=0)
+    approver_id: str | None = Field(default=None, min_length=1, max_length=36)
     comment: str | None = None
 
 
@@ -32,10 +32,10 @@ class ExpenseUpdate(_ExpenseBase):
     category: str | None = Field(default=None, min_length=1, max_length=100)
     amount: Decimal | None = Field(default=None, gt=0, max_digits=15, decimal_places=2)
     expense_date: date | None = None
-    user_id: int | None = Field(default=None, gt=0)
+    user_id: str | None = Field(default=None, min_length=1, max_length=36)
     description: str | None = None
     status: ExpenseStatus | None = None
-    approver_id: int | None = Field(default=None, gt=0)
+    approver_id: str | None = Field(default=None, min_length=1, max_length=36)
     comment: str | None = None
 
     @model_validator(mode="after")
@@ -54,9 +54,9 @@ class ExpenseResponse(BaseModel):
     amount: Decimal
     description: str | None
     expense_date: date
-    user_id: int
+    user_id: str
     status: str | None
-    approver_id: int | None
+    approver_id: str | None
     comment: str | None
     created_at: datetime
     updated_at: datetime

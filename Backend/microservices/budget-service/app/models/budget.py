@@ -37,8 +37,8 @@ class Budget(Base):
     __mapper_args__ = {"eager_defaults": True}
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    project_id: Mapped[int] = mapped_column(BigInteger, nullable=False)  # id externe
-    organization_id: Mapped[int] = mapped_column(BigInteger, nullable=False)  # id externe
+    project_id: Mapped[str] = mapped_column(String(36), nullable=False)  # UUID externe
+    organization_id: Mapped[str] = mapped_column(String(36), nullable=False)  # UUID externe
     total_amount: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False)
     currency: Mapped[str | None] = mapped_column(
         String(10), server_default=text("'TND'")

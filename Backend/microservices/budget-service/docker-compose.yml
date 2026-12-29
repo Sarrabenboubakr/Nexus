@@ -37,6 +37,11 @@ services:
       DATABASE_URL: mysql+pymysql://root:root@budget-db:3306/budget_db?charset=utf8mb4
       AUTO_CREATE_TABLES: "true"
       PROJECT_SERVICE_URL: "http://host.docker.internal:8084"
+      RABBITMQ_HOST: "host.docker.internal"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD: "guest"
+      RABBITMQ_EXCHANGE: "nexus.exchange"
     restart: unless-stopped
 
 volumes:

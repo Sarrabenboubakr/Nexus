@@ -88,7 +88,7 @@ def update_expense(
 @router.put("/{expense_id}/approve", response_model=ExpenseResponse)
 def approve_expense(
         expense_id: int,
-        approver_id: int,
+        approver_id: str,
         service: ExpenseService = Depends(get_expense_service)
 ):
     expense = service.approve_expense(expense_id, approver_id)
@@ -102,7 +102,7 @@ def approve_expense(
 @router.put("/{expense_id}/reject", response_model=ExpenseResponse)
 def reject_expense(
         expense_id: int,
-        approver_id: int,
+        approver_id: str,
         comment: str,
         service: ExpenseService = Depends(get_expense_service)
 ):

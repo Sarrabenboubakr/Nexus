@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from app.config.settings import HTTP_TIMEOUT, PROJECT_CLOSED_STATUSES, PROJECT_SERVICE_URL
 
 
-def ensure_project_is_open(project_id: int) -> None:
+def ensure_project_is_open(project_id: str) -> None:
     try:
         response = httpx.get(
             f"{PROJECT_SERVICE_URL}/api/projects/{project_id}", timeout=HTTP_TIMEOUT
@@ -23,7 +23,7 @@ def ensure_project_is_open(project_id: int) -> None:
         raise HTTPException(409, f"Projet {status} : impossible d'ouvrir un budget")
 
 
-def ensure_is_project_manager(project_id: int, user_id: int) -> None:
+def ensure_is_project_manager(project_id: str, user_id: str) -> None:
     try:
         response = httpx.get(
             f"{PROJECT_SERVICE_URL}/api/projects/{project_id}/members", timeout=HTTP_TIMEOUT
@@ -36,6 +36,6 @@ def ensure_is_project_manager(project_id: int, user_id: int) -> None:
 
     for member in response.json():
         role = str(member.get("role") or "").upper()
-        if member.get("userId") == user_id and role in PROJECT_MANAGER_ROLES:
+        if str(member.get("userId") or "").lower() == str(user_id).lower() and role in PROJECT_MANAGER_ROLES:
             return
     raise HTTPException(403, "Seul le chef de ce projet peut décider de cette dépense")

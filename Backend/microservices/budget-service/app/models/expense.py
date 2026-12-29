@@ -53,11 +53,11 @@ class Expense(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     expense_date: Mapped[date] = mapped_column(Date, nullable=False)
-    user_id: Mapped[int] = mapped_column(BigInteger, nullable=False)  # id externe
+    user_id: Mapped[str] = mapped_column(String(36), nullable=False)  # UUID externe
     status: Mapped[str | None] = mapped_column(
         String(20), server_default=text("'PENDING'")
     )
-    approver_id: Mapped[int | None] = mapped_column(BigInteger)  # id externe
+    approver_id: Mapped[str | None] = mapped_column(String(36))  # UUID externe
     comment: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP, nullable=False, server_default=func.current_timestamp()
