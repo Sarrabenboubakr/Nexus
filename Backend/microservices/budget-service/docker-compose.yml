@@ -36,6 +36,7 @@ services:
       EUREKA_INSTANCE_HOST: "host.docker.internal"
       DATABASE_URL: mysql+pymysql://root:root@budget-db:3306/budget_db?charset=utf8mb4
       AUTO_CREATE_TABLES: "true"
+      PROJECT_SERVICE_URL: "http://host.docker.internal:8084"
     restart: unless-stopped
 
 volumes:
