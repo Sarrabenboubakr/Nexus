@@ -15,7 +15,7 @@ public class AuditLog {
     @Column(length = 36)
     private String id;
 
-    @Column(length = 36)
+    @Column(length = 36, unique = true)
     private String eventId;
 
     @Column(length = 36)
