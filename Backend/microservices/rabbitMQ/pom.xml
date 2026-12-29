@@ -24,8 +24,6 @@
     </properties>
 
     <dependencies>
-
-        <!-- RabbitMQ (inclut déjà spring-boot-starter) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-rabbitmq</artifactId>
@@ -42,7 +40,6 @@
             <artifactId>spring-boot-starter-rabbitmq-test</artifactId>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
 
 </project>
