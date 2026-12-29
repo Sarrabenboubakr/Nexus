@@ -16,6 +16,7 @@ import tn.esprit.autoloc.taskservice.dto.ProjectMemberDto;
 import tn.esprit.autoloc.taskservice.dto.ProjectSummaryDto;
 
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class ProjectServiceClient {
@@ -32,7 +33,7 @@ public class ProjectServiceClient {
                 .build();
     }
 
-    public ProjectSummaryDto getProjectById(Long projectId) {
+    public ProjectSummaryDto getProjectById(UUID projectId) {
         try {
             ProjectSummaryDto project = restClient.get()
                     .uri("/api/projects/{id}", projectId)
@@ -55,7 +56,7 @@ public class ProjectServiceClient {
         }
     }
 
-    public List<MilestoneSummaryDto> getMilestonesByProject(Long projectId) {
+    public List<MilestoneSummaryDto> getMilestonesByProject(UUID projectId) {
         try {
             List<MilestoneSummaryDto> milestones = restClient.get()
                     .uri("/api/projects/{id}/milestones", projectId)
@@ -71,7 +72,7 @@ public class ProjectServiceClient {
         }
     }
 
-    public List<ProjectMemberDto> getMembersByProject(Long projectId) {
+    public List<ProjectMemberDto> getMembersByProject(UUID projectId) {
         try {
             List<ProjectMemberDto> members = restClient.get()
                     .uri("/api/projects/{id}/members", projectId)

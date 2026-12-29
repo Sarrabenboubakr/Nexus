@@ -2,15 +2,20 @@ package tn.esprit.autoloc.taskservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "task_comments")
 public class TaskComment {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36, nullable = false, updatable = false)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
@@ -33,7 +38,7 @@ public class TaskComment {
 
     public TaskComment() {}
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public Task getTask() { return task; }
     public void setTask(Task task) { this.task = task; }
     public String getUserId() { return userId; }

@@ -6,8 +6,6 @@ import org.springframework.amqp.core.Declarables;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tn.esprit.autoloc.auditservice.entities.AuditEvent;
@@ -37,11 +35,6 @@ public class OrganizationListener {
         Binding partnerships = BindingBuilder.bind(queue).to(exchange).with("partnership.*");
         Binding members = BindingBuilder.bind(queue).to(exchange).with("member.removed");
         return new Declarables(exchange, queue, organizations, partnerships, members);
-    }
-
-    @Bean
-    public MessageConverter jsonMessageConverter() {
-        return new JacksonJsonMessageConverter();
     }
 
     @RabbitListener(queues = QUEUE)

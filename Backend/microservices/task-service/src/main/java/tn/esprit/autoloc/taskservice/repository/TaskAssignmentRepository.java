@@ -7,14 +7,15 @@ import tn.esprit.autoloc.taskservice.entity.Task;
 import tn.esprit.autoloc.taskservice.entity.TaskAssignment;
 
 import java.util.List;
+import java.util.UUID;
 
-public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, Long> {
+public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, UUID> {
 
-    List<TaskAssignment> findByTaskIdAndStatusNot(Long taskId, TaskAssignment.AssignmentStatus excludedStatus);
+    List<TaskAssignment> findByTaskIdAndStatusNot(UUID taskId, TaskAssignment.AssignmentStatus excludedStatus);
 
-    boolean existsByTaskIdAndUserId(Long taskId, String userId);
+    boolean existsByTaskIdAndUserId(UUID taskId, String userId);
 
-    boolean existsByTaskIdAndUserIdAndIdNot(Long taskId, String userId, Long id);
+    boolean existsByTaskIdAndUserIdAndIdNot(UUID taskId, String userId, UUID id);
 
     @Query("""
             select coalesce(sum(a.task.estimatedHours), 0) from TaskAssignment a
@@ -22,7 +23,7 @@ public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, 
               and a.task.status <> :done and a.task.id <> :taskId
             """)
     long sumOpenHours(@Param("userId") String userId,
-                      @Param("taskId") Long taskId,
+                      @Param("taskId") UUID taskId,
                       @Param("rejected") TaskAssignment.AssignmentStatus rejected,
                       @Param("done") Task.TaskStatus done);
 }

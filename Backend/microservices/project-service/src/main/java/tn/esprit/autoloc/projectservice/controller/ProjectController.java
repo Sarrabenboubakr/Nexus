@@ -29,18 +29,18 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public Project one(@PathVariable Integer id) {
+    public Project one(@PathVariable UUID id) {
         return service.findById(id);
     }
 
     @PutMapping("/{id}")
-    public Project update(@PathVariable Integer id, @Valid @RequestBody Project p) {
+    public Project update(@PathVariable UUID id, @Valid @RequestBody Project p) {
         return service.update(id, p);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Integer id) {
+    public void delete(@PathVariable UUID id) {
         service.delete(id);
     }
 }

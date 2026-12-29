@@ -93,7 +93,8 @@ public class RabbitMQConfig {
         return new JacksonJsonMessageConverter(
                 "tn.esprit.autoloc.rabbitmq.event",
                 "tn.esprit.autoloc.collaborationservice.event",
-                "tn.esprit.autoloc.notificationservice.event"
+                "tn.esprit.autoloc.notificationservice.event",
+                "tn.esprit.autoloc.auditservice.messaging"
         );
     }
 }

@@ -6,6 +6,7 @@ import tn.esprit.autoloc.taskservice.repository.TaskDependencyRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class TaskDependencyService {
@@ -20,7 +21,7 @@ public class TaskDependencyService {
         return repository.findAll();
     }
 
-    public TaskDependency getDependencyById(Long id) {
+    public TaskDependency getDependencyById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Dependency not found"));
     }
@@ -29,7 +30,7 @@ public class TaskDependencyService {
         return repository.save(dependency);
     }
 
-    public TaskDependency updateDependency(Long id, TaskDependency updated) {
+    public TaskDependency updateDependency(UUID id, TaskDependency updated) {
         TaskDependency dependency = getDependencyById(id);
 
         dependency.setTask(updated.getTask());
@@ -39,7 +40,7 @@ public class TaskDependencyService {
         return repository.save(dependency);
     }
 
-    public void deleteDependency(Long id) {
+    public void deleteDependency(UUID id) {
         repository.delete(getDependencyById(id));
     }
 }

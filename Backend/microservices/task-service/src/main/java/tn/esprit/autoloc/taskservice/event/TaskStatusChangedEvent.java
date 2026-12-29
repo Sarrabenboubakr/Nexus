@@ -1,10 +1,11 @@
 package tn.esprit.autoloc.taskservice.event;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record TaskStatusChangedEvent(
-        Long taskId,
-        Long projectId,
+        UUID taskId,
+        UUID projectId,
         String oldStatus,
         String newStatus,
         Instant occurredAt

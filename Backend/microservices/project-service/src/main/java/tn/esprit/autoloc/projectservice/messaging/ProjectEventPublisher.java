@@ -65,19 +65,21 @@ public class ProjectEventPublisher {
 
     // 2. Création d'un projet avec un identifiant
     public void projectCreated(Long id) {
+    public void projectCreated(UUID id) {
         projectCreated(id, "system");
     }
 
-    public void projectCreated(Long id, String performedBy) {
+    public void projectCreated(UUID id, String performedBy) {
         send(RabbitMQConstants.PROJECT_CREATED, id, performedBy);
     }
 
     // 3. Fermeture d'un projet
     public void projectClosed(Long id) {
+    public void projectClosed(UUID id) {
         projectClosed(id, "system");
     }
 
-    public void projectClosed(Long id, String performedBy) {
+    public void projectClosed(UUID id, String performedBy) {
         send(RabbitMQConstants.PROJECT_CLOSED, id, performedBy);
     }
 
@@ -88,6 +90,8 @@ public class ProjectEventPublisher {
                 ? performedBy
                 : "system";
 
+    private void send(String key, UUID id, String performedBy) {
+        String actor = (performedBy != null && !performedBy.isBlank()) ? performedBy : "system";
         NexusEvent event = new NexusEvent(
                 UUID.randomUUID().toString(),
                 key,

@@ -1,22 +1,29 @@
 package tn.esprit.autoloc.taskservice.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "tasks")
 public class Task {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36, nullable = false, updatable = false)
+    private UUID id;
 
-    @Column(name = "project_id", nullable = false)
-    private Long projectId;
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "project_id", nullable = false, length = 36)
+    private UUID projectId;
 
-    @Column(name = "milestone_id")
-    private Long milestoneId;
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "milestone_id", length = 36)
+    private UUID milestoneId;
 
     @Column(nullable = false)
     private String title;
@@ -63,11 +70,11 @@ public class Task {
 
     public Task() {}
 
-    public Long getId() { return id; }
-    public Long getProjectId() { return projectId; }
-    public void setProjectId(Long projectId) { this.projectId = projectId; }
-    public Long getMilestoneId() { return milestoneId; }
-    public void setMilestoneId(Long milestoneId) { this.milestoneId = milestoneId; }
+    public UUID getId() { return id; }
+    public UUID getProjectId() { return projectId; }
+    public void setProjectId(UUID projectId) { this.projectId = projectId; }
+    public UUID getMilestoneId() { return milestoneId; }
+    public void setMilestoneId(UUID milestoneId) { this.milestoneId = milestoneId; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getDescription() { return description; }

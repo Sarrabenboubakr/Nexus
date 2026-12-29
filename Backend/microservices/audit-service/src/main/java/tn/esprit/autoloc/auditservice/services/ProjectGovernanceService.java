@@ -24,7 +24,7 @@ public class ProjectGovernanceService {
     private final ProjectClient projectClient;
     private final TaskClient taskClient;
 
-    public ProjectGovernanceReport audit(Integer projectId) {
+    public ProjectGovernanceReport audit(UUID projectId) {
         // 1. Collecte dans project-service et task-service
         ProjectDto project = projectClient.getProject(projectId);
         if (project == null) {
@@ -32,9 +32,9 @@ public class ProjectGovernanceService {
         }
         List<MilestoneDto> milestones = projectClient.listMilestones(projectId);
         List<TaskDto> tasks = taskClient.listTasks().stream()
-                .filter(t -> Objects.equals(t.projectId(), projectId.longValue()))
+                .filter(t -> Objects.equals(t.projectId(), projectId))
                 .toList();
-        Set<Long> taskIds = tasks.stream().map(TaskDto::id).collect(Collectors.toSet());
+        Set<UUID> taskIds = tasks.stream().map(TaskDto::id).collect(Collectors.toSet());
         List<TaskAssignmentDto> assignments = taskClient.listAssignments().stream()
                 .filter(a -> a.task() != null && taskIds.contains(a.task().id()))
                 .toList();
@@ -51,7 +51,7 @@ public class ProjectGovernanceService {
         }
 
         for (TaskAssignmentDto a : assignments) {
-            if (a.userId() != null && a.userId().equals(a.assignedBy())) {
+            if (a.userId() != null && a.assignedBy() != null && a.userId().equals(a.assignedBy().toString())) {
                 violations.add(new Violation("SELF_ASSIGNMENT", "HIGH", 15,
                         "L'utilisateur " + a.userId() + " s'est affecté lui-même (séparation des rôles)",
                         List.of(a.task().id())));
@@ -62,11 +62,11 @@ public class ProjectGovernanceService {
             if (!isClosed(m.status()) && m.dueDate() != null && m.dueDate().isBefore(today)) {
                 violations.add(new Violation("MISSED_MILESTONE", "HIGH", 15,
                         "Jalon « " + m.name() + " » dépassé depuis le " + m.dueDate(),
-                        List.of(m.id().longValue())));
+                        List.of(m.id())));
             }
         }
 
-        Set<Long> assignedTaskIds = assignments.stream()
+        Set<UUID> assignedTaskIds = assignments.stream()
                 .filter(a -> !"REJECTED".equalsIgnoreCase(a.status()))
                 .map(a -> a.task().id())
                 .collect(Collectors.toSet());

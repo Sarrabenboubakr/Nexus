@@ -22,6 +22,7 @@ import tn.esprit.autoloc.projectservice.repository.MilestoneRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectMemberRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectParticipantRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectRepository;
+import tn.esprit.autoloc.projectservice.client.TaskDto;
 
 import java.util.List;
 import java.util.Objects;
@@ -96,6 +97,10 @@ public class ProjectService {
 
         log.info("Projet créé avec succès : id={}", saved.getId());
 
+        String performedBy = saved.getCreatedBy() != null
+                ? String.valueOf(saved.getCreatedBy())
+                : "system";
+        eventPublisher.projectCreated(saved.getId(), performedBy);
         return saved;
     }
 
@@ -140,6 +145,7 @@ public class ProjectService {
             );
         }
 
+    public Project findById(UUID id) {
         return repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -163,6 +169,7 @@ public class ProjectService {
             );
         }
 
+    public Project update(UUID id, Project data) {
         Project p = findById(id);
 
         boolean wasClosed = isClosedStatus(p.getStatus());
@@ -227,6 +234,7 @@ public class ProjectService {
                     saved.getId().longValue(),
                     performedBy
             );
+            eventPublisher.projectClosed(saved.getId(), performedBy);
         }
 
         log.info("Projet mis à jour : id={}", saved.getId());
@@ -258,6 +266,7 @@ public class ProjectService {
 
     private void checkTasksDone(Integer projectId) {
 
+    private void checkTasksDone(UUID projectId) {
         List<TaskDto> tasks;
 
         try {
@@ -296,6 +305,8 @@ public class ProjectService {
                                 t.status() == null ? "" : t.status().trim()
                         )
                 );
+                .filter(t -> Objects.equals(t.projectId(), projectId))
+                .anyMatch(t -> !"DONE".equals(t.status()));
 
         if (unfinished) {
 
@@ -314,6 +325,7 @@ public class ProjectService {
     @Transactional
     public void delete(Integer id) {
 
+    public void delete(UUID id) {
         Project p = findById(id);
 
         // Supprimer les dépendances du projet

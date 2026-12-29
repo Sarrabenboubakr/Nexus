@@ -14,6 +14,7 @@ import tn.esprit.autoloc.taskservice.service.TaskAssignmentService;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -21,6 +22,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class TaskAssignmentTests {
+
+    private static final UUID TASK_ID = UUID.fromString("00000000-0000-0000-0000-000000000023");
+    private static final UUID PROJECT_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000011");
+    private static final UUID MEMBER_ROW_ID = UUID.fromString("00000000-0000-0000-0000-000000000012");
 
     private TaskAssignmentRepository repository;
     private TaskAssignmentService service;
@@ -34,13 +40,13 @@ class TaskAssignmentTests {
         service = new TaskAssignmentService(repository, taskRepository, client, 40);
 
         task = new Task();
-        ReflectionTestUtils.setField(task, "id", 23L);
-        task.setProjectId(1L);
+        ReflectionTestUtils.setField(task, "id", TASK_ID);
+        task.setProjectId(PROJECT_ID);
         task.setEstimatedHours(10);
 
-        when(taskRepository.findById(23L)).thenReturn(Optional.of(task));
-        when(client.getMembersByProject(1L))
-                .thenReturn(List.of(new ProjectMemberDto(1L, 1L, "DEV", "ACTIVE")));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(task));
+        when(client.getMembersByProject(PROJECT_ID))
+                .thenReturn(List.of(new ProjectMemberDto(MEMBER_ROW_ID, USER_ID, "DEV", "ACTIVE")));
         when(repository.save(any(TaskAssignment.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -48,12 +54,12 @@ class TaskAssignmentTests {
         TaskAssignment a = new TaskAssignment();
         a.setTask(task);
         a.setUserId(userId);
-        a.setAssignedBy(1L);
+        a.setAssignedBy(USER_ID);
         return a;
     }
 
     private void currentHours(long hours) {
-        when(repository.sumOpenHours("1", 23L,
+        when(repository.sumOpenHours(USER_ID.toString(), TASK_ID,
                 TaskAssignment.AssignmentStatus.REJECTED, Task.TaskStatus.DONE)).thenReturn(hours);
     }
 
@@ -68,7 +74,7 @@ class TaskAssignmentTests {
     void exactly40Hours_isAccepted() {
         currentHours(30);
 
-        TaskAssignment saved = service.createAssignment(request("1"));
+        TaskAssignment saved = service.createAssignment(request(USER_ID.toString()));
 
         assertThat(saved.getStatus()).isEqualTo(TaskAssignment.AssignmentStatus.PENDING);
     }
@@ -76,36 +82,36 @@ class TaskAssignmentTests {
     @Test
     void over40Hours_isRefused() {
         currentHours(31);
-        assertRefused("1", "Workload exceeded");
+        assertRefused(USER_ID.toString(), "Workload exceeded");
     }
 
     @Test
     void nonMember_isRefused() {
-        assertRefused("99", "not a member");
+        assertRefused("00000000-0000-0000-0000-000000000099", "not a member");
     }
 
     @Test
     void duplicate_isRefused() {
-        when(repository.existsByTaskIdAndUserId(23L, "1")).thenReturn(true);
-        assertRefused("1", "already assigned");
+        when(repository.existsByTaskIdAndUserId(TASK_ID, USER_ID.toString())).thenReturn(true);
+        assertRefused(USER_ID.toString(), "already assigned");
     }
 
     @Test
     void doneTask_isRefused() {
         task.setStatus(Task.TaskStatus.DONE);
-        assertRefused("1", "DONE");
+        assertRefused(USER_ID.toString(), "DONE");
     }
 
     @Test
     void taskWithoutHours_isRefused() {
         task.setEstimatedHours(null);
-        assertRefused("1", "estimatedHours");
+        assertRefused(USER_ID.toString(), "estimatedHours");
     }
 
     @Test
     void raisingHoursOverLimit_isRefused() {
-        when(repository.findByTaskIdAndStatusNot(23L, TaskAssignment.AssignmentStatus.REJECTED))
-                .thenReturn(List.of(request("1")));
+        when(repository.findByTaskIdAndStatusNot(TASK_ID, TaskAssignment.AssignmentStatus.REJECTED))
+                .thenReturn(List.of(request(USER_ID.toString())));
         currentHours(30);
         Task updated = new Task();
         updated.setEstimatedHours(11);

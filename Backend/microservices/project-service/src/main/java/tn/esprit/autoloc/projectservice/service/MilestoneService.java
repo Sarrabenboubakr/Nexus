@@ -8,6 +8,7 @@ import tn.esprit.autoloc.projectservice.entity.Milestone;
 import tn.esprit.autoloc.projectservice.repository.MilestoneRepository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -16,23 +17,23 @@ public class MilestoneService {
     private final MilestoneRepository repo;
     private final ProjectService projectService;
 
-    public Milestone create(Integer projectId, Milestone m) {
+    public Milestone create(UUID projectId, Milestone m) {
         m.setId(null);
         m.setProject(projectService.findById(projectId)); // 404 si le projet n'existe pas
         return repo.save(m);
     }
 
-    public List<Milestone> findByProject(Integer projectId) {
+    public List<Milestone> findByProject(UUID projectId) {
         projectService.findById(projectId);
         return repo.findByProjectId(projectId);
     }
 
-    public Milestone findById(Integer id) {
+    public Milestone findById(UUID id) {
         return repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Milestone " + id + " introuvable"));
     }
 
-    public Milestone update(Integer id, Milestone data) {
+    public Milestone update(UUID id, Milestone data) {
         Milestone m = findById(id);
         m.setName(data.getName());
         m.setDescription(data.getDescription());
@@ -41,7 +42,7 @@ public class MilestoneService {
         return repo.save(m);
     }
 
-    public void delete(Integer id) {
+    public void delete(UUID id) {
         repo.delete(findById(id));
     }
 }

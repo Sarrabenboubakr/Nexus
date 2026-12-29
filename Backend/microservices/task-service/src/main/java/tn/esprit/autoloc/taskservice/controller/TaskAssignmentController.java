@@ -6,6 +6,7 @@ import tn.esprit.autoloc.taskservice.service.TaskAssignmentService;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/task-assignments")
@@ -24,7 +25,7 @@ public class TaskAssignmentController {
     }
 
     @GetMapping("/{id}")
-    public TaskAssignment getById(@PathVariable Long id) {
+    public TaskAssignment getById(@PathVariable UUID id) {
         return service.getAssignmentById(id);
     }
 
@@ -34,13 +35,13 @@ public class TaskAssignmentController {
     }
 
     @PutMapping("/{id}")
-    public TaskAssignment update(@PathVariable Long id,
+    public TaskAssignment update(@PathVariable UUID id,
                                  @RequestBody TaskAssignment assignment) {
         return service.updateAssignment(id, assignment);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         service.deleteAssignment(id);
     }
 }

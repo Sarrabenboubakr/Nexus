@@ -6,6 +6,7 @@ import tn.esprit.autoloc.taskservice.service.TaskService;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -26,7 +27,7 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public Task getTaskById(@PathVariable Long id) {
+    public Task getTaskById(@PathVariable UUID id) {
         return taskService.getTaskById(id);
     }
 
@@ -36,14 +37,14 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable Long id,
+    public Task updateTask(@PathVariable UUID id,
                            @RequestBody Task task) {
         assignmentService.checkWorkloadOnUpdate(taskService.getTaskById(id), task);
         return taskService.updateTask(id, task);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable Long id) {
+    public void deleteTask(@PathVariable UUID id) {
         taskService.deleteTask(id);
     }
 }

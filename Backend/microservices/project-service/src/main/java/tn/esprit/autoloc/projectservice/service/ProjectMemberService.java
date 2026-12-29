@@ -8,6 +8,7 @@ import tn.esprit.autoloc.projectservice.entity.ProjectMember;
 import tn.esprit.autoloc.projectservice.repository.ProjectMemberRepository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -16,23 +17,23 @@ public class ProjectMemberService {
     private final ProjectMemberRepository repo;
     private final ProjectService projectService;
 
-    public ProjectMember create(Integer projectId, ProjectMember m) {
+    public ProjectMember create(UUID projectId, ProjectMember m) {
         m.setId(null);
         m.setProject(projectService.findById(projectId));
         return repo.save(m);
     }
 
-    public List<ProjectMember> findByProject(Integer projectId) {
+    public List<ProjectMember> findByProject(UUID projectId) {
         projectService.findById(projectId);
         return repo.findByProjectId(projectId);
     }
 
-    public ProjectMember findById(Integer id) {
+    public ProjectMember findById(UUID id) {
         return repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Member " + id + " introuvable"));
     }
 
-    public ProjectMember update(Integer id, ProjectMember data) {
+    public ProjectMember update(UUID id, ProjectMember data) {
         ProjectMember m = findById(id);
         m.setUserId(data.getUserId());
         m.setMemberId(data.getMemberId());
@@ -41,7 +42,7 @@ public class ProjectMemberService {
         return repo.save(m);
     }
 
-    public void delete(Integer id) {
+    public void delete(UUID id) {
         repo.delete(findById(id));
     }
 }
