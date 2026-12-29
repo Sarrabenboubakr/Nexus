@@ -38,6 +38,9 @@ public class Project {
     private String priority;
     private Integer createdBy;
 
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer progress = 0;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

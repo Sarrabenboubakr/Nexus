@@ -3,6 +3,7 @@ package tn.esprit.autoloc.organizationservice.controller;
 import tn.esprit.autoloc.organizationservice.exception.NotFoundException;
 import tn.esprit.autoloc.organizationservice.model.Organization;
 import tn.esprit.autoloc.organizationservice.repository.OrganizationRepository;
+import tn.esprit.autoloc.organizationservice.messaging.OrganizationEventPublisher;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +16,11 @@ import java.util.UUID;
 public class OrganizationController {
 
     private final OrganizationRepository repository;
+    private final OrganizationEventPublisher eventPublisher;
 
-    public OrganizationController(OrganizationRepository repository) {
+    public OrganizationController(OrganizationRepository repository, OrganizationEventPublisher eventPublisher) {
         this.repository = repository;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping
@@ -56,6 +59,7 @@ public class OrganizationController {
         if (!repository.existsById(id)) {
             throw new NotFoundException("Organisation introuvable : " + id);
         }
+        eventPublisher.organizationDeleted(id);
         repository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

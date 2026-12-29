@@ -33,6 +33,12 @@ public class ProjectController {
         return service.findById(id);
     }
 
+    @PutMapping("/{id}/progress")
+    public Project updateProgress(@PathVariable Integer id,
+                                  @RequestBody ProjectProgressRequest request) {
+        return service.updateProgress(id, request.validatedDocuments(), request.totalDocuments());
+    }
+
     @PutMapping("/{id}")
     public Project update(@PathVariable Integer id, @Valid @RequestBody Project p) {
         return service.update(id, p);
@@ -42,5 +48,8 @@ public class ProjectController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer id) {
         service.delete(id);
+    }
+
+    public record ProjectProgressRequest(int validatedDocuments, int totalDocuments) {
     }
 }

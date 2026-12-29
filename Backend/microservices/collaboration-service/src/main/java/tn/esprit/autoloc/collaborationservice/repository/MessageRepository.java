@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface MessageRepository extends MongoRepository<Message, String> {
     List<Message> findByDiscussionIdOrderBySentAtAsc(String discussionId);
+    java.util.Optional<Message> findByEventId(String eventId);
     List<Message> findByMentionsMentionedUserId(String userId);
     void deleteByDiscussionId(String discussionId);
 }

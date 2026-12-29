@@ -10,6 +10,7 @@ import tn.esprit.autoloc.collaborationservice.entity.Mention;
 import tn.esprit.autoloc.collaborationservice.entity.Message;
 import tn.esprit.autoloc.collaborationservice.repository.DiscussionRepository;
 import tn.esprit.autoloc.collaborationservice.repository.MessageRepository;
+import tn.esprit.autoloc.rabbitmq.event.DocumentWorkflowEvent;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -93,6 +94,22 @@ public class CollaborationService {
             }
         }
         return messageRepository.save(message);
+    }
+
+    public Message addDocumentWorkflowMessage(DocumentWorkflowEvent event, String content) {
+        if (event.eventId() != null) {
+            Message existing = messageRepository.findByEventId(event.eventId()).orElse(null);
+            if (existing != null) {
+                return existing;
+            }
+        }
+        Discussion discussion = initializeProjectDiscussion(String.valueOf(event.projectId()), event.performedBy());
+        Message message = new Message();
+        message.setEventId(event.eventId());
+        message.setAuthorId(event.performedBy() != null && !event.performedBy().isBlank()
+                ? event.performedBy() : "document-service");
+        message.setContent(content);
+        return addMessage(discussion.getId(), message);
     }
 
     public List<Message> findMessages(String discussionId) {

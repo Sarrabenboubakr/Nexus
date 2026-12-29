@@ -45,7 +45,7 @@ public class Task {
     }
 
     public enum TaskStatus {
-        TODO, IN_PROGRESS, REVIEW, DONE, BLOCKED
+        TODO, IN_PROGRESS, REVIEW, IN_REVIEW, TO_FIX, DONE, BLOCKED
     }
 
     @PrePersist

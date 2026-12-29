@@ -87,8 +87,27 @@ services:
       retries: 15
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: nexus-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-nexus}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-nexus123}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - nexus_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
 volumes:
   nexus_mysql_data:
   nexus_postgres_data:
   nexus_postgres_org_data:
   nexus_mongo_data:
+  nexus_rabbitmq_data:

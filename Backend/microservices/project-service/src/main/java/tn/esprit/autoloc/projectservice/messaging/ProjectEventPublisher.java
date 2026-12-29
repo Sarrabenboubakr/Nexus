@@ -35,6 +35,14 @@ public class ProjectEventPublisher {
         send(RabbitMQConstants.PROJECT_CLOSED, id, performedBy);
     }
 
+    public void projectDeleted(Long id, String performedBy) {
+        send(RabbitMQConstants.PROJECT_DELETED, id, performedBy);
+    }
+
+    public void projectArchived(Long id, String performedBy) {
+        send(RabbitMQConstants.PROJECT_ARCHIVED, id, performedBy);
+    }
+
     private void send(String key, Long id, String performedBy) {
         String actor = (performedBy != null && !performedBy.isBlank()) ? performedBy : "system";
         NexusEvent event = new NexusEvent(

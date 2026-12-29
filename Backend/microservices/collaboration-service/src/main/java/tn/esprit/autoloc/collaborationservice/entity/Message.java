@@ -25,6 +25,9 @@ public class Message {
     @Indexed
     private String discussionId;       // association N-1 vers Discussion
 
+    @Indexed
+    private String eventId;
+
     @NotBlank(message = "L'auteur est obligatoire")
     private String authorId;
 

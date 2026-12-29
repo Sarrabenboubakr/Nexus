@@ -14,8 +14,6 @@ import tn.esprit.autoloc.projectservice.repository.MilestoneRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectMemberRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectParticipantRepository;
 import tn.esprit.autoloc.projectservice.repository.ProjectRepository;
-import feign.FeignException;
-import tn.esprit.autoloc.projectservice.client.TaskClient;
 import tn.esprit.autoloc.projectservice.client.TaskDto;
 
 import java.util.List;
@@ -72,9 +70,11 @@ public class ProjectService {
     public Project update(Integer id, Project data) {
         Project p = findById(id);
         boolean wasClosed = isClosedStatus(p.getStatus());
+        boolean wasArchived = "ARCHIVED".equalsIgnoreCase(p.getStatus());
+        boolean archiving = "ARCHIVED".equalsIgnoreCase(data.getStatus());
 
         // AJOUT : vérifier les tâches avant de clôturer
-        if (!wasClosed && isClosedStatus(data.getStatus())) {
+        if (!wasClosed && !archiving && isClosedStatus(data.getStatus())) {
             checkTasksDone(id);
         }
 
@@ -93,7 +93,22 @@ public class ProjectService {
                     : "system";
             eventPublisher.projectClosed(saved.getId().longValue(), performedBy);
         }
+        if (!wasArchived && archiving) {
+            String performedBy = saved.getCreatedBy() != null
+                    ? String.valueOf(saved.getCreatedBy())
+                    : "system";
+            eventPublisher.projectArchived(saved.getId().longValue(), performedBy);
+        }
         return saved;
+    }
+
+    @Transactional
+    public Project updateProgress(Integer id, int validatedDocuments, int totalDocuments) {
+        Project project = findById(id);
+        int progress = totalDocuments <= 0 ? 0
+                : Math.round(validatedDocuments * 100.0f / totalDocuments);
+        project.setProgress(Math.max(0, Math.min(100, progress)));
+        return repo.save(project);
     }
 
     private boolean isClosedStatus(String status) {
@@ -127,6 +142,8 @@ public class ProjectService {
     @Transactional
     public void delete(Integer id) {
         Project p = findById(id);
+        eventPublisher.projectDeleted(id.longValue(), p.getCreatedBy() == null
+                ? "system" : String.valueOf(p.getCreatedBy()));
         milestoneRepo.deleteByProjectId(id);
         memberRepo.deleteByProjectId(id);
         participantRepo.deleteByProjectId(id);
