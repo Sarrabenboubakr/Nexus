@@ -15,6 +15,11 @@ public final class RabbitMQConstants {
     // Routing keys pour les événements projet
     public static final String PROJECT_CREATED = "project.created";
     public static final String PROJECT_CLOSED = "project.closed";
+    public static final String PROJECT_DELETED = "project.deleted";
+    public static final String PROJECT_ARCHIVED = "project.archived";
+    public static final String ORGANIZATION_DELETED = "organization.deleted";
+    public static final String REVIEW_DECIDED = "document.review.decided";
+    public static final String DOCUMENT_VERSION_CREATED = "document.version.created";
 
     // Routing keys pour les événements tâche / échéance
     public static final String TASK_DEADLINE_NEAR = "task.deadline.near";
@@ -24,6 +29,11 @@ public final class RabbitMQConstants {
     public static final String COLLABORATION_PROJECT_CREATED_QUEUE = "collaboration.project.created.queue";
     public static final String NOTIFICATION_TASK_DEADLINE_QUEUE = "notification.task.deadline.queue";
     public static final String NOTIFICATION_PROJECT_CLOSED_QUEUE = "notification.project.closed.queue";
+    public static final String TASK_REVIEW_DECIDED_QUEUE = "task.document.review.decided.queue";
+    public static final String PROJECT_REVIEW_DECIDED_QUEUE = "project.document.review.decided.queue";
+    public static final String COLLABORATION_REVIEW_DECIDED_QUEUE = "collaboration.document.review.decided.queue";
+    public static final String COLLABORATION_DOCUMENT_VERSION_CREATED_QUEUE =
+            "collaboration.document.version.created.queue";
 
     // Empêche l'instanciation de cette classe
     private RabbitMQConstants() {

@@ -34,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "eureka.client.enabled=false"
+        "eureka.client.enabled=false",
+        "spring.rabbitmq.listener.simple.auto-startup=false",
+        "spring.rabbitmq.dynamic=false"
 })
 @AutoConfigureMockMvc
 class DocumentControllerTests {

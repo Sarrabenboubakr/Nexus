@@ -33,6 +33,12 @@ public class Document {
     @Column(name = "project_id")
     private UUID projectId;
 
+    @Column(name = "project_service_id")
+    private Integer projectServiceId;
+
+    @Column(name = "organization_id")
+    private UUID organizationId;
+
     @Column(nullable = false, length = 255)
     private String name;
 
@@ -123,6 +129,26 @@ public class Document {
 
     public UUID getProjectId() {
         return projectId;
+    }
+
+    public Integer getProjectServiceId() {
+        return projectServiceId;
+    }
+
+    public UUID getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setProjectServiceId(Integer projectServiceId) {
+        this.projectServiceId = projectServiceId;
+    }
+
+    public void setOrganizationId(UUID organizationId) {
+        this.organizationId = organizationId;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String getName() {

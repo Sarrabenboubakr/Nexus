@@ -130,6 +130,10 @@ public class DocumentVersion {
         return validationStatus;
     }
 
+    public void setValidationStatus(String validationStatus) {
+        this.validationStatus = validationStatus;
+    }
+
     public boolean isLocked() {
         return locked;
     }

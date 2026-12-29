@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.autoloc.documentservice.dto.DocumentVersionRequest;
 import tn.esprit.autoloc.documentservice.model.Document;
 import tn.esprit.autoloc.documentservice.model.DocumentVersion;
+import tn.esprit.autoloc.documentservice.messaging.DocumentEventPublisher;
 import tn.esprit.autoloc.documentservice.repository.DocumentRepository;
 import tn.esprit.autoloc.documentservice.repository.DocumentVersionRepository;
 
@@ -18,11 +19,14 @@ public class DocumentVersionService {
 
     private final DocumentVersionRepository documentVersionRepository;
     private final DocumentRepository documentRepository;
+    private final DocumentEventPublisher eventPublisher;
 
     public DocumentVersionService(DocumentVersionRepository documentVersionRepository,
-                                  DocumentRepository documentRepository) {
+                                  DocumentRepository documentRepository,
+                                  DocumentEventPublisher eventPublisher) {
         this.documentVersionRepository = documentVersionRepository;
         this.documentRepository = documentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public List<DocumentVersion> findAll() {
@@ -38,11 +42,27 @@ public class DocumentVersionService {
     @Transactional
     public DocumentVersion create(DocumentVersionRequest request) {
         Document document = findDocument(request.documentId());
+        if ("ARCHIVED".equalsIgnoreCase(document.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot create a version for an archived document");
+        }
+        DocumentVersion previousVersion = documentVersionRepository
+                .findFirstByDocument_IdOrderByVersionNumberDesc(document.getId());
+        int previousVersionNumber = previousVersion == null ? 0 : previousVersion.getVersionNumber();
+        if (request.versionNumber() != previousVersionNumber + 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Version number must be the next sequence number");
+        }
         DocumentVersion version = new DocumentVersion(request.versionNumber(), request.fileUrl(),
                 request.storageKey(), request.fileSize(), request.sha256Hash(), request.uploadedBy(),
                 request.validationStatus(), Boolean.TRUE.equals(request.locked()));
         document.addVersion(version);
-        return documentVersionRepository.save(version);
+        DocumentVersion savedVersion = documentVersionRepository.save(version);
+        document.setCurrentVersion(savedVersion);
+        documentRepository.save(document);
+        if (previousVersionNumber > 0 && document.getProjectServiceId() != null) {
+            eventPublisher.publishDocumentVersionCreated(document, savedVersion);
+        }
+        return savedVersion;
     }
 
     public DocumentVersion update(UUID id, DocumentVersionRequest request) {
