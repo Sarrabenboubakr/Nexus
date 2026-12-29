@@ -1,8 +1,6 @@
 package tn.esprit.autoloc.collaborationservice.config;
 
 import org.springframework.amqp.core.*;
-import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,11 +14,6 @@ public class RabbitMQConfig {
     // 3. File d'attente pour écouter les tâches terminées (venant du Task Service)
     public static final String QUEUE_TASK_COMPLETED = "collaboration.task.completed.queue";
 
-    @Bean
-    public TopicExchange exchange() {
-        return new TopicExchange(EXCHANGE);
-    }
-
     // --- Déclaration des Queues ---
     @Bean
     public Queue discussionCreatedQueue() {
@@ -32,20 +25,14 @@ public class RabbitMQConfig {
         return new Queue(QUEUE_TASK_COMPLETED);
     }
 
-    // --- Liaisons (Bindings) avec l'Exchange ---
+    // --- Liaisons (Bindings) avec l'Exchange partagé (fourni par nexus-rabbitmq) ---
     @Bean
-    public Binding discussionBinding(Queue discussionCreatedQueue, TopicExchange exchange) {
-        return BindingBuilder.bind(discussionCreatedQueue).to(exchange).with("discussion.created");
+    public Binding discussionBinding(Queue discussionCreatedQueue, TopicExchange nexusExchange) {
+        return BindingBuilder.bind(discussionCreatedQueue).to(nexusExchange).with("discussion.created");
     }
 
     @Bean
-    public Binding taskBinding(Queue taskCompletedQueue, TopicExchange exchange) {
-        return BindingBuilder.bind(taskCompletedQueue).to(exchange).with("task.completed");
-    }
-
-    // Permet de convertir automatiquement nos objets Java en JSON pour RabbitMQ
-    @Bean
-    public MessageConverter jsonMessageConverter() {
-        return new JacksonJsonMessageConverter();
+    public Binding taskBinding(Queue taskCompletedQueue, TopicExchange nexusExchange) {
+        return BindingBuilder.bind(taskCompletedQueue).to(nexusExchange).with("task.completed");
     }
 }

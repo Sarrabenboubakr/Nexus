@@ -87,9 +87,13 @@ public class RabbitMQConfig {
                 .with(RabbitMQConstants.PROJECT_CLOSED);
     }
 
-    // 8. JSON message converter for NexusEvent serialization/deserialization
+    // 8. JSON message converter for NexusEvent and service event serialization/deserialization
     @Bean
     public MessageConverter jacksonMessageConverter() {
-        return new JacksonJsonMessageConverter("tn.esprit.autoloc.rabbitmq.event");
+        return new JacksonJsonMessageConverter(
+                "tn.esprit.autoloc.rabbitmq.event",
+                "tn.esprit.autoloc.collaborationservice.event",
+                "tn.esprit.autoloc.notificationservice.event"
+        );
     }
 }
