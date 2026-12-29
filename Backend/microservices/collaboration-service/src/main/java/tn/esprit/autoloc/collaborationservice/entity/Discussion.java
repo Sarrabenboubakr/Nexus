@@ -20,6 +20,8 @@ public class Discussion {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String id;
 
+    private String projectId;          // id du projet lié (si créée automatiquement via RabbitMQ)
+
     @NotBlank(message = "Le titre est obligatoire")
     private String titre;
 
