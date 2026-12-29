@@ -1,3 +1,5 @@
+from fastapi import HTTPException
+from app.clients.project_client import ensure_is_project_manager
 
 from sqlalchemy.orm import Session
 
@@ -68,6 +70,9 @@ class ExpenseService:
 
         if expense is None:
             return None
+        if expense.status in ("APPROVED", "REJECTED"):
+            raise HTTPException(409, "Cette dépense a déjà été traitée")
+        ensure_is_project_manager(expense.budget.project_id, approver_id)
 
         expense.status = "APPROVED"
         expense.approver_id = approver_id
@@ -84,6 +89,9 @@ class ExpenseService:
 
         if expense is None:
             return None
+        if expense.status in ("APPROVED", "REJECTED"):
+            raise HTTPException(409, "Cette dépense a déjà été traitée")
+        ensure_is_project_manager(expense.budget.project_id, approver_id)
 
         expense.status = "REJECTED"
         expense.approver_id = approver_id
