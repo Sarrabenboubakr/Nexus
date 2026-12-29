@@ -42,7 +42,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
+        </dependency>
         <dependency>
             <groupId>tn.esprit.autoloc</groupId>
             <artifactId>nexus-rabbitmq</artifactId>

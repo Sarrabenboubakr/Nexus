@@ -49,6 +49,7 @@ public class ProjectService {
 
         p.setId(null);
         Project saved = repo.save(p);
+        eventPublisher.projectCreated(saved);
         String performedBy = saved.getCreatedBy() != null
                 ? String.valueOf(saved.getCreatedBy())
                 : "system";
