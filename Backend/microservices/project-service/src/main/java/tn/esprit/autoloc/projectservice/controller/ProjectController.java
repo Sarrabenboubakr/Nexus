@@ -8,6 +8,7 @@ import tn.esprit.autoloc.projectservice.entity.Project;
 import tn.esprit.autoloc.projectservice.service.ProjectService;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -23,7 +24,7 @@ public class ProjectController {
     }
 
     @GetMapping
-    public List<Project> all(@RequestParam(required = false) Integer organizationId) {
+    public List<Project> all(@RequestParam(required = false) UUID organizationId) {
         return organizationId != null ? service.findByOrganizationId(organizationId) : service.findAll();
     }
 

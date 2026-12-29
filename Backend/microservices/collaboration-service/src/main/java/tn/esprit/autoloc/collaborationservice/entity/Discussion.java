@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.collaborationservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 public class Discussion {
 
     @Id
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String id;
 
     @NotBlank(message = "Le titre est obligatoire")
@@ -23,10 +25,15 @@ public class Discussion {
 
     private String description;
 
-    @NotBlank(message = "Le créateur est obligatoire")
-    private String createdBy;          // id de l'utilisateur (géré par un autre microservice)
+    @NotBlank(message = "L'ID du projet est obligatoire")
+    private String projectId;
 
+    @NotBlank(message = "Le créateur est obligatoire")
+    private String createdBy;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime createdAt;
 
-    private boolean closed;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean closed = false;
 }

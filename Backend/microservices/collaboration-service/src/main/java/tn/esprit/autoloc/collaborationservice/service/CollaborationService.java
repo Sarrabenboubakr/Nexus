@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.collaborationservice.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,6 +14,7 @@ import tn.esprit.autoloc.collaborationservice.repository.MessageRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CollaborationService {
@@ -25,7 +27,31 @@ public class CollaborationService {
     public Discussion createDiscussion(Discussion discussion) {
         discussion.setId(null);
         discussion.setCreatedAt(LocalDateTime.now());
+        discussion.setClosed(false);
         return discussionRepository.save(discussion);
+    }
+
+    public Discussion initializeProjectDiscussion(String projectId, String performedBy) {
+        return discussionRepository.findByProjectId(projectId)
+                .orElseGet(() -> {
+                    Discussion discussion = new Discussion();
+                    discussion.setProjectId(projectId);
+                    discussion.setTitre("Espace de discussion - Projet #" + projectId);
+                    discussion.setDescription("Espace de collaboration créé automatiquement pour le projet " + projectId);
+                    discussion.setCreatedBy(performedBy != null && !performedBy.isBlank() ? performedBy : "system");
+                    discussion.setCreatedAt(LocalDateTime.now());
+                    discussion.setClosed(false);
+                    Discussion saved = discussionRepository.save(discussion);
+                    log.info("Espace de discussion créé automatiquement [discussionId={}, projectId={}]",
+                            saved.getId(), projectId);
+                    return saved;
+                });
+    }
+
+    public Discussion findDiscussionByProjectId(String projectId) {
+        return discussionRepository.findByProjectId(projectId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Discussion introuvable pour le projet : " + projectId));
     }
 
     public List<Discussion> findAllDiscussions() {
@@ -42,13 +68,15 @@ public class CollaborationService {
         Discussion existing = findDiscussion(id);
         existing.setTitre(input.getTitre());
         existing.setDescription(input.getDescription());
-        existing.setClosed(input.isClosed());
+        if (input.getClosed() != null) {
+            existing.setClosed(input.getClosed());
+        }
         return discussionRepository.save(existing);
     }
 
     public void deleteDiscussion(String id) {
         findDiscussion(id);
-        messageRepository.deleteByDiscussionId(id);   // suppression en cascade
+        messageRepository.deleteByDiscussionId(id);
         discussionRepository.deleteById(id);
     }
 
@@ -56,7 +84,7 @@ public class CollaborationService {
 
     public Message addMessage(String discussionId, Message message) {
         Discussion discussion = findDiscussion(discussionId);
-        if (discussion.isClosed()) {
+        if (Boolean.TRUE.equals(discussion.getClosed())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La discussion est fermée");
         }
         message.setId(null);

@@ -2,10 +2,13 @@ package tn.esprit.autoloc.userservice.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -30,6 +33,14 @@ public class User {
     @Column(length = 30)
     private String phone;
 
+    @JsonIgnore
+    @Column(length = 255)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'ACTIVE'")
+    private UserStatus status = UserStatus.ACTIVE;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -45,9 +56,16 @@ public class User {
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        this.status = UserStatus.ACTIVE;
         LocalDateTime now = LocalDateTime.now();
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    public User(String firstName, String lastName, String email, String phone, String password, UserStatus status) {
+        this(firstName, lastName, email, phone);
+        this.password = password;
+        this.status = status == null ? UserStatus.ACTIVE : status;
     }
 
     public void update(String firstName, String lastName, String email, String phone) {
@@ -55,6 +73,16 @@ public class User {
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void updateSecurityFields(String password, UserStatus status) {
+        if (password != null) {
+            this.password = password;
+        }
+        if (status != null) {
+            this.status = status;
+        }
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -88,6 +116,15 @@ public class User {
 
     public String getPhone() {
         return phone;
+    }
+
+    @JsonIgnore
+    public String getPassword() {
+        return password;
+    }
+
+    public UserStatus getStatus() {
+        return status;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -3,9 +3,11 @@ package tn.esprit.autoloc.userservice.service;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.autoloc.userservice.dto.UserRequest;
 import tn.esprit.autoloc.userservice.model.User;
+import tn.esprit.autoloc.userservice.model.UserStatus;
 import tn.esprit.autoloc.userservice.repository.UserRepository;
 
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -37,8 +40,11 @@ public class UserService {
         }
 
         try {
-            return userRepository.save(new User(request.firstName().trim(), request.lastName().trim(), email,
-                    normalizePhone(request.phone())));
+            String password = encodePassword(request.password());
+            User user = new User(request.firstName().trim(), request.lastName().trim(), email,
+                    normalizePhone(request.phone()), password,
+                    request.status() == null ? UserStatus.ACTIVE : request.status());
+            return userRepository.save(user);
         } catch (DataIntegrityViolationException exception) {
             throw emailAlreadyExists();
         }
@@ -52,6 +58,7 @@ public class UserService {
         }
 
         user.update(request.firstName().trim(), request.lastName().trim(), email, normalizePhone(request.phone()));
+        user.updateSecurityFields(encodePassword(request.password()), request.status());
         try {
             return userRepository.save(user);
         } catch (DataIntegrityViolationException exception) {
@@ -69,6 +76,10 @@ public class UserService {
 
     private String normalizePhone(String phone) {
         return phone == null || phone.isBlank() ? null : phone.trim();
+    }
+
+    private String encodePassword(String password) {
+        return password == null || password.isBlank() ? null : passwordEncoder.encode(password);
     }
 
     private ResponseStatusException emailAlreadyExists() {

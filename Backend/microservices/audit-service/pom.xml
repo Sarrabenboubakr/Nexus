@@ -52,8 +52,9 @@
             <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <groupId>tn.esprit.autoloc</groupId>
+            <artifactId>nexus-rabbitmq</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
         </dependency>
 
         <!-- Web + validation -->
