@@ -4,6 +4,7 @@ package tn.esprit.autoloc.notificationservice.service;
 import tn.esprit.autoloc.notificationservice.entity.Notification;
 import tn.esprit.autoloc.notificationservice.repository.NotificationRepository;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 public class NotificationService {
 
@@ -27,6 +29,27 @@ public class NotificationService {
         notification.setCreatedAt(LocalDateTime.now());
 
         return notificationRepository.save(notification);
+    }
+
+    // CREATE ON PROJECT DONE (idempotent)
+    public Notification createProjectDoneNotification(String projectId, String performedBy) {
+        String type = "PROJECT_DONE";
+        String message = "Le projet #" + projectId + " est terminé.";
+        if (notificationRepository.existsByTypeAndMessage(type, message)) {
+            log.info("Notification PROJECT_DONE déjà existante pour le projet {}", projectId);
+            return null;
+        }
+        String userId = (performedBy != null && !performedBy.isBlank()) ? performedBy : "system";
+        Notification notification = new Notification(
+                userId,
+                "Projet terminé",
+                message,
+                type
+        );
+        Notification saved = notificationRepository.save(notification);
+        log.info("Notification PROJECT_DONE créée [notificationId={}, projectId={}, userId={}]",
+                saved.getId(), projectId, userId);
+        return saved;
     }
 
     // READ ALL

@@ -38,6 +38,11 @@ public class CollaborationController {
         return service.findDiscussion(id);
     }
 
+    @GetMapping("/discussions/project/{projectId}")
+    public Discussion getDiscussionByProject(@PathVariable String projectId) {
+        return service.findDiscussionByProjectId(projectId);
+    }
+
     @PutMapping("/discussions/{id}")
     public Discussion updateDiscussion(
             @PathVariable String id,

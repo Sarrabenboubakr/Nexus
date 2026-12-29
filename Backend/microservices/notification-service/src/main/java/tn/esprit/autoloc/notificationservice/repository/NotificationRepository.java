@@ -14,4 +14,6 @@ public interface NotificationRepository
     List<Notification> findByUserIdAndIsReadFalse(String userId);
 
     List<Notification> findByIsReadFalse();
+
+    boolean existsByTypeAndMessage(String type, String message);
 }
