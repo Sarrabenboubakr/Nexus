@@ -1,0 +1,94 @@
+services:
+  mysql-xampp:
+    image: mariadb:10.11
+    container_name: nexus-mysql-xampp
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      MARIADB_ROOT_HOST: "%"
+    ports:
+      - "3306:3306"
+    volumes:
+      - nexus_mysql_data:/var/lib/mysql
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /docker-entrypoint-initdb.d
+        cat <<'EOF' > /docker-entrypoint-initdb.d/01-init-dbs.sql
+        CREATE DATABASE IF NOT EXISTS `audit_db`;
+        CREATE DATABASE IF NOT EXISTS `nexus-projet`;
+        CREATE DATABASE IF NOT EXISTS `task_service_db`;
+        CREATE DATABASE IF NOT EXISTS `budget_db`;
+        EOF
+        exec docker-entrypoint.sh mariadbd
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: nexus-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: nexus_user_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - nexus_postgres_data:/var/lib/postgresql/data
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /docker-entrypoint-initdb.d
+        cat <<'EOF' > /docker-entrypoint-initdb.d/01-init-dbs.sql
+        CREATE DATABASE document_service_db;
+        EOF
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  postgres-organization:
+    image: postgres:16
+    container_name: nexus-postgres-organization
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus123
+      POSTGRES_DB: organization_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - nexus_postgres_org_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d organization_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: nexus-mongodb
+    ports:
+      - "27018:27017"
+    volumes:
+      - nexus_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  nexus_mysql_data:
+  nexus_postgres_data:
+  nexus_postgres_org_data:
+  nexus_mongo_data:

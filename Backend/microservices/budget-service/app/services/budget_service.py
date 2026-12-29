@@ -5,7 +5,7 @@ from sqlalchemy import func
 from app.models.budget import Budget
 from app.models.expense import Expense
 from app.repositories.budget_repository import BudgetRepository
-
+from app.clients.project_client import ensure_project_is_open
 
 class BudgetService:
 
@@ -26,6 +26,7 @@ class BudgetService:
         return self.repository.get_by_organization(organization_id)
 
     def create_budget(self, budget_data: dict):
+        ensure_project_is_open(budget_data["project_id"])
         budget = Budget(**budget_data)
         return self.repository.create(budget)
 

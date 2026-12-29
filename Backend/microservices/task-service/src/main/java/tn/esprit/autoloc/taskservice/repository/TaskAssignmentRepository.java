@@ -1,0 +1,28 @@
+package tn.esprit.autoloc.taskservice.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import tn.esprit.autoloc.taskservice.entity.Task;
+import tn.esprit.autoloc.taskservice.entity.TaskAssignment;
+
+import java.util.List;
+
+public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, Long> {
+
+    List<TaskAssignment> findByTaskIdAndStatusNot(Long taskId, TaskAssignment.AssignmentStatus excludedStatus);
+
+    boolean existsByTaskIdAndUserId(Long taskId, String userId);
+
+    boolean existsByTaskIdAndUserIdAndIdNot(Long taskId, String userId, Long id);
+
+    @Query("""
+            select coalesce(sum(a.task.estimatedHours), 0) from TaskAssignment a
+            where a.userId = :userId and a.status <> :rejected
+              and a.task.status <> :done and a.task.id <> :taskId
+            """)
+    long sumOpenHours(@Param("userId") String userId,
+                      @Param("taskId") Long taskId,
+                      @Param("rejected") TaskAssignment.AssignmentStatus rejected,
+                      @Param("done") Task.TaskStatus done);
+}

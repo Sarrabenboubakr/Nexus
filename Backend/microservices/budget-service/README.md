@@ -1,41 +1,44 @@
-﻿# Microservice Budget Python
+﻿# Microservice Budget Python (Docker & Local)
 
-L’API FastAPI utilise directement la base MariaDB/MySQL `budget_db` et ses tables `budget`, `expense` et `budget_alert`.
+L’API FastAPI utilise la base MariaDB/MySQL `budget_db` et ses tables `budget`, `expense` et `budget_alert`. Au démarrage, les tables manquantes sont créées automatiquement si `AUTO_CREATE_TABLES=true` (valeur par défaut).
 
-## 1. Importer la base
+## 1. Exécuter avec Docker Compose (recommandé)
 
-Le fichier SQL fourni crée les tables mais suppose que la base `budget_db` existe déjà.
-
-Dans phpMyAdmin :
-
-1. Crée la base `budget_db` si elle n’existe pas.
-2. Sélectionne cette base, ouvre **Importer**, choisis `budget_db (2).sql` et lance l’import.
-
-Vérifie que les trois tables `budget`, `expense` et `budget_alert` apparaissent. MySQL/MariaDB doit écouter sur le port `3306`.
-
-## 2. Installer et démarrer l’API (PowerShell)
-
-Depuis la racine du dépôt :
+Lance à la fois MySQL (`budget_db`, exposé localement sur le port `3308` pour ne pas entrer en conflit avec un MySQL déjà présent sur `3306`) et le microservice `budget-service` sur le port **`8089`** :
 
 ```powershell
 cd Backend/microservices/budget-service
-py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
+docker compose up --build
 ```
 
-La configuration par défaut est `root` sans mot de passe, sur `localhost:3306`. Si ton MySQL utilise d’autres identifiants, configure la connexion avant le démarrage :
+En arrière-plan :
 
 ```powershell
-$env:DATABASE_URL = "mysql+pymysql://root:TON_MOT_DE_PASSE@localhost:3306/budget_db?charset=utf8mb4"
+docker compose up -d --build
 ```
 
-Garde la fenêtre PowerShell ouverte pendant les essais.
+Pour voir les logs ou arrêter :
 
-## 3. Tester avec Swagger
+```powershell
+docker compose logs -f budget-service
+docker compose down
+```
 
-Ouvre <http://127.0.0.1:8000/docs>. La route `/` doit répondre que le microservice est démarré.
+## 2. Exécuter uniquement le conteneur `budget-service` (avec votre MySQL local sur `3306`)
+
+Si votre base `budget_db` tourne déjà sur votre machine (`localhost:3306`) :
+
+```powershell
+cd Backend/microservices/budget-service
+docker build -t nexus-budget-service .
+docker run --name nexus-budget-service -p 8089:8089 `
+  -e DATABASE_URL="mysql+pymysql://root:@host.docker.internal:3306/budget_db?charset=utf8mb4" `
+  nexus-budget-service
+```
+
+## 3. Tester l’API avec Swagger
+
+Ouvre <http://localhost:8089/docs> (ou `GET http://localhost:8089/health` pour vérifier l’état de l’API et de la base).
 
 Dans Swagger, ouvre **POST `/budgets/` → Try it out** et essaie :
 
