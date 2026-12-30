@@ -1,0 +1,100 @@
+// TEMPORARY MOCK DATA — replace with live notification-service (/api/notifications) in Phase 6
+import type { AppNotification } from '../types/notification';
+import type { ActivityItem } from '../types/common';
+
+export const mockNotifications: AppNotification[] = [
+  {
+    id: 'n-01',
+    userId: 'u-11111111-1111-4111-8111-111111111101',
+    title: 'Budget threshold reached (80%)',
+    message: 'South Bridge Logistics Hub has reached 81.9% of its allocated budget.',
+    type: 'BUDGET_ALERT',
+    isRead: false,
+    createdAt: '2026-12-29T13:15:00Z',
+  },
+  {
+    id: 'n-02',
+    userId: 'u-11111111-1111-4111-8111-111111111101',
+    title: 'New partnership invitation',
+    message: 'MedTech Solar sent a collaboration request for Green Cold-Chain Retrofit.',
+    type: 'COLLABORATION',
+    isRead: false,
+    createdAt: '2026-12-29T10:40:00Z',
+  },
+  {
+    id: 'n-03',
+    userId: 'u-11111111-1111-4111-8111-111111111101',
+    title: 'Task deadline approaching',
+    message: '“Approve foundation reinforcement drawings v5” is due in 2 days.',
+    type: 'TASK_DEADLINE',
+    isRead: false,
+    createdAt: '2026-12-29T08:00:00Z',
+  },
+  {
+    id: 'n-04',
+    userId: 'u-11111111-1111-4111-8111-111111111101',
+    title: 'Expense approved',
+    message: 'Phase 1 photovoltaic inverter bank (64,000 TND) was approved by Mehdi Gharbi.',
+    type: 'BUDGET_ALERT',
+    isRead: true,
+    createdAt: '2026-12-27T17:05:00Z',
+  },
+  {
+    id: 'n-05',
+    userId: 'u-11111111-1111-4111-8111-111111111101',
+    title: 'Project milestone completed',
+    message: 'Roof Load Assessment was marked completed on Green Cold-Chain Retrofit.',
+    type: 'PROJECT_UPDATE',
+    isRead: true,
+    createdAt: '2026-12-24T11:20:00Z',
+  },
+];
+
+export const mockActivities: ActivityItem[] = [
+  {
+    id: 'act-1',
+    timestamp: '14:02',
+    organizationName: 'Atlas Logistics',
+    actorName: 'Sana Ben Ali',
+    action: 'sealed version',
+    target: 'Framework-Agreement.pdf v3',
+    hash: '9f2c4ab1e07d3c58',
+    category: 'document',
+  },
+  {
+    id: 'act-2',
+    timestamp: '14:05',
+    organizationName: 'Batir & Co',
+    actorName: 'Karim Mansouri',
+    action: 'moved task to Review',
+    target: 'Foundation drawings v5',
+    category: 'task',
+  },
+  {
+    id: 'act-3',
+    timestamp: '14:11',
+    organizationName: 'Nordic Steel',
+    actorName: 'Nour Haddad',
+    action: 'mentioned @Sana in',
+    target: 'Lot 2 Customs Clearance',
+    category: 'collaboration',
+  },
+  {
+    id: 'act-4',
+    timestamp: '14:18',
+    organizationName: 'Atlas Logistics',
+    actorName: 'Mehdi Gharbi',
+    action: 'submitted expense',
+    target: 'Port handling fees (38,400 TND)',
+    category: 'budget',
+  },
+  {
+    id: 'act-5',
+    timestamp: '14:24',
+    organizationName: 'MedTech Solar',
+    actorName: 'Youssef Khelifi',
+    action: 'sent partnership invite to',
+    target: 'Atlas Logistics',
+    category: 'organization',
+  },
+];
