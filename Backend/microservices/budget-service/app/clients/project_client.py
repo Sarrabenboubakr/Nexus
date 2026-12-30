@@ -1,14 +1,24 @@
+from contextvars import ContextVar
 from app.config.settings import PROJECT_MANAGER_ROLES
 import httpx
 from fastapi import HTTPException
 
 from app.config.settings import HTTP_TIMEOUT, PROJECT_CLOSED_STATUSES, PROJECT_SERVICE_URL
 
+current_auth_header: ContextVar[str | None] = ContextVar("current_auth_header", default=None)
+
+
+def _auth_headers() -> dict[str, str]:
+    auth = current_auth_header.get()
+    return {"Authorization": auth} if auth else {}
+
 
 def ensure_project_is_open(project_id: str) -> None:
     try:
         response = httpx.get(
-            f"{PROJECT_SERVICE_URL}/api/projects/{project_id}", timeout=HTTP_TIMEOUT
+            f"{PROJECT_SERVICE_URL}/api/projects/{project_id}",
+            headers=_auth_headers(),
+            timeout=HTTP_TIMEOUT,
         )
     except httpx.RequestError:
         raise HTTPException(503, "project-service indisponible, budget non créé")
@@ -26,7 +36,9 @@ def ensure_project_is_open(project_id: str) -> None:
 def ensure_is_project_manager(project_id: str, user_id: str) -> None:
     try:
         response = httpx.get(
-            f"{PROJECT_SERVICE_URL}/api/projects/{project_id}/members", timeout=HTTP_TIMEOUT
+            f"{PROJECT_SERVICE_URL}/api/projects/{project_id}/members",
+            headers=_auth_headers(),
+            timeout=HTTP_TIMEOUT,
         )
     except httpx.RequestError:
         raise HTTPException(503, "project-service indisponible, décision impossible")

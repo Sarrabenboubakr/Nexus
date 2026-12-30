@@ -6,3 +6,4 @@ cryptography
 py-eureka-client
 httpx
 pika
+PyJWT[crypto]

@@ -1,0 +1,57 @@
+{
+  "realm": "nexus",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "USER", "description": "Utilisateur standard NEXUS" },
+      { "name": "ADMIN", "description": "Administrateur NEXUS (autorisé à supprimer)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "nexus-client",
+      "name": "NEXUS Client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "sami",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sami",
+      "lastName": "Ben Ali",
+      "email": "sami@nexus.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "NEXUS",
+      "email": "admin@nexus.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER", "ADMIN"]
+    }
+  ]
+}

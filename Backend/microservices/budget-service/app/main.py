@@ -3,12 +3,13 @@ import os
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from sqlalchemy import text
 
 import py_eureka_client.eureka_client as eureka_client  # EUREKA
 
 import app.models  # noqa: F401 - register SQLAlchemy models before create_all
+from app.clients.project_client import current_auth_header
 from app.controllers.alert_controller import router as alert_router
 from app.controllers.budget_controller import router as budget_router
 from app.controllers.expense_controller import router as expense_router
@@ -86,6 +87,15 @@ app = FastAPI(
 app.include_router(budget_router)
 app.include_router(expense_router)
 app.include_router(alert_router)
+
+
+@app.middleware("http")
+async def propagate_authorization_header(request: Request, call_next):
+    token = current_auth_header.set(request.headers.get("Authorization"))
+    try:
+        return await call_next(request)
+    finally:
+        current_auth_header.reset(token)
 
 
 @app.get("/")

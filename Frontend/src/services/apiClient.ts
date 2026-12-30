@@ -11,8 +11,13 @@ export const apiClient = axios.create({
   },
 });
 
-// Request interceptor — ready for real JWT injection in Phase 6
+// Request interceptor — injects active Keycloak JWT token
 apiClient.interceptors.request.use((config) => {
+  const kcToken = localStorage.getItem('nexus_kc_token');
+  if (kcToken) {
+    config.headers.Authorization = `Bearer ${kcToken}`;
+    return config;
+  }
   const rawSession = localStorage.getItem('nexuc_session');
   if (rawSession) {
     try {

@@ -4,7 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -30,6 +34,16 @@ public class ProjectServiceClient {
     ) {
         this.restClient = RestClient.builder()
                 .baseUrl(projectServiceBaseUrl)
+                .requestInterceptor((request, body, execution) -> {
+                    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                    if (auth instanceof JwtAuthenticationToken jwtAuth) {
+                        request.getHeaders().set(
+                                HttpHeaders.AUTHORIZATION,
+                                "Bearer " + jwtAuth.getToken().getTokenValue()
+                        );
+                    }
+                    return execution.execute(request, body);
+                })
                 .build();
     }
 
